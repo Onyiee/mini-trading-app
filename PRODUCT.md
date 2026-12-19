@@ -7,7 +7,7 @@
 web
 
 ## Stack
-Static HTML/CSS (user accepted the plain default; no framework or host chosen yet).
+TypeScript, React, Tailwind CSS, Express (frontend in React with Tailwind; Express backend). No host chosen yet.
 
 ## Users
 Retail investors tracking stocks: everyday people who browse stocks, check prices, and keep a watchlist of the ones they follow.
