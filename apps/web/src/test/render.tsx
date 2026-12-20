@@ -6,8 +6,8 @@ import { AppProviders } from "../app/providers";
 
 export type TestServer = Awaited<ReturnType<typeof startServer>>;
 
-/** Starts the real API (manual ticks, fixed seed) for one test file. */
-export const startTestServer = (seed = 7) => startServer({ tickMs: 0, seed });
+/** Starts the real API (manual ticks, fixed seed) for one test file, trusting jsdom's own origin. */
+export const startTestServer = (seed = 7) => startServer({ tickMs: 0, seed, webOrigins: [location.origin] });
 
 /** Each render is a fresh browser tab; pass the same `clientId` to simulate more tabs of one person. */
 export function renderApp(server: TestServer, route = "/", { clientId = crypto.randomUUID() } = {}) {

@@ -2,7 +2,11 @@ import { io, type Socket } from "socket.io-client";
 import { createStore } from "zustand/vanilla";
 import type { ClientToServerEvents, ServerToClientEvents, Watchlist } from "@sarwa/shared";
 
+type Status = "connecting" | "live" | "lost";
+
 interface PriceState {
+  /** `lost` while the socket is down; prices on screen are then stale. */
+  status: Status;
   /** Latest live price per symbol; absent until the first tick or subscribe ack. */
   prices: Record<string, number>;
   setPrice: (symbol: string, price: number) => void;
@@ -13,6 +17,7 @@ type FeedSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 /** One socket and one price store per app. Screens subscribe by symbol, reference-counted. */
 export function createFeed(url?: string, clientId?: string) {
   const store = createStore<PriceState>()((set) => ({
+    status: "connecting",
     prices: {},
     setPrice: (symbol, price) => set((s) => ({ prices: { ...s.prices, [symbol]: price } })),
   }));
@@ -29,7 +34,14 @@ export function createFeed(url?: string, clientId?: string) {
 
   socket.on("tick", (t) => store.getState().setPrice(t.symbol, t.price));
   // Re-subscribe after any (re)connect: the server forgets rooms when a socket drops.
-  socket.on("connect", () => subscribe([...refs.keys()]));
+  socket.on("connect", () => {
+    store.setState({ status: "live" });
+    subscribe([...refs.keys()]);
+  });
+  // socket.io retries on its own with backoff; we only report the state.
+  const lost = () => store.setState({ status: "lost" });
+  socket.on("disconnect", lost);
+  socket.on("connect_error", lost);
 
   return {
     store,

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
+import { ErrorNotice } from "../../components/ErrorNotice";
 import { useApi } from "../../api/ApiProvider";
 import { StockList } from "../markets/StockList";
 import { useLiveSymbols } from "../live/FeedProvider";
@@ -20,7 +21,12 @@ export function WatchlistPage() {
       <title>Watchlist · Sarwa</title>
       <h1 className="text-2xl font-semibold">Watchlist</h1>
       {(stocks.isPending || watchlist.isPending) && <p className="mt-4 text-muted-strong">Loading your watchlist…</p>}
-      {(stocks.isError || watchlist.isError) && <p className="mt-4 text-down">Could not load your watchlist.</p>}
+      {(stocks.isError || watchlist.isError) && (
+        <ErrorNotice
+          message="Could not load your watchlist."
+          onRetry={() => void Promise.all([stocks.isError && stocks.refetch(), watchlist.isError && watchlist.refetch()])}
+        />
+      )}
       {stocks.data && watchlist.data && (
         <section aria-label="Watchlist" className="mt-6 rounded-xl bg-card">
           {starred.length > 0 ? (

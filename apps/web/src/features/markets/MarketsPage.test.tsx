@@ -63,7 +63,7 @@ describe("Markets screen", () => {
     await renderMarkets();
 
     await user.type(screen.getByRole("searchbox", { name: "Search stocks" }), "zzzz");
-    expect(screen.getByRole("status")).toHaveTextContent(/no stocks match/i);
+    expect(screen.getByText(/no stocks match/i).closest("[role=status]")).not.toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(20);

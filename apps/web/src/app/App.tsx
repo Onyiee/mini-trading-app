@@ -1,5 +1,7 @@
 import { Link, NavLink, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
+import { useStore } from "zustand";
+import { useFeed } from "../features/live/FeedProvider";
 import { MarketsPage } from "../features/markets/MarketsPage";
 import { NotFoundPage } from "../features/stock/NotFoundPage";
 import { StockPage } from "../features/stock/StockPage";
@@ -35,9 +37,21 @@ function Nav() {
   );
 }
 
-export function App() {
+/** Without this, a dead connection looks like a market that has simply stopped moving. */
+function ConnectionNotice({ lost }: { lost: boolean }) {
   return (
-    <div className="min-h-dvh">
+    <div role="status" className={lost ? "fixed inset-x-0 top-16 z-50 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full border border-hairline bg-elevated px-4 py-1.5 text-center text-sm text-body" : "sr-only"}>
+      {lost && "Prices are paused. Trying to reconnect…"}
+    </div>
+  );
+}
+
+export function App() {
+  const feed = useFeed();
+  const status = useStore(feed.store, (s) => s.status);
+  return (
+    <div data-testid="app" data-feed={status} className="min-h-dvh">
+      <ConnectionNotice lost={status === "lost"} />
       <header className="border-b border-hairline">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-6 px-4">
           <Link to="/" className="text-lg font-semibold tracking-tight text-primary">

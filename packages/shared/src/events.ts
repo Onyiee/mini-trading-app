@@ -9,7 +9,7 @@ export const TickSchema = z.object({
 });
 export type Tick = z.infer<typeof TickSchema>;
 
-export const SubscribeSchema = z.object({ symbols: z.array(SymbolSchema).min(1).max(50) });
+export const SubscribeSchema = z.strictObject({ symbols: z.array(SymbolSchema).min(1).max(50) });
 export type SubscribeInput = z.infer<typeof SubscribeSchema>;
 
 export type SubscribeAck =

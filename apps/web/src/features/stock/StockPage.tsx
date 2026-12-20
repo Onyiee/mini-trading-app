@@ -8,6 +8,8 @@ import { useApi } from "../../api/ApiProvider";
 import { formatMarketCap, formatPercent, formatPrice, formatSignedPrice, formatVolume } from "../../lib/format";
 import { useLivePrice, useLiveSymbols } from "../live/FeedProvider";
 import { WatchButton } from "../watchlist/StarButton";
+import { ErrorNotice } from "../../components/ErrorNotice";
+import { ChartBoundary } from "./ChartBoundary";
 import { NotFoundPage } from "./NotFoundPage";
 import { PeriodTabs } from "./PeriodTabs";
 import { buildSeries } from "./series";
@@ -40,7 +42,7 @@ export function StockPage() {
         Markets
       </Link>
       {stock.isPending && <p className="mt-4 text-muted-strong">Loading…</p>}
-      {stock.isError && <p className="mt-4 text-down">Could not load this stock.</p>}
+      {stock.isError && <ErrorNotice message="Could not load this stock." onRetry={() => void stock.refetch()} />}
       {stock.data && <StockDetail key={symbol} symbol={symbol} stock={stock.data} />}
     </>
   );
@@ -98,12 +100,14 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
         <PeriodTabs value={period} onChange={setPeriod} />
         <div role="img" aria-label={summary} className={`mt-4 h-56 sm:h-80 ${history.isPlaceholderData ? "opacity-60" : ""}`}>
           {series && (
-            <Suspense fallback={null}>
-              <PriceChart points={series} period={shown!.period} up={up} />
-            </Suspense>
+            <ChartBoundary>
+              <Suspense fallback={null}>
+                <PriceChart points={series} period={shown!.period} up={up} />
+              </Suspense>
+            </ChartBoundary>
           )}
         </div>
-        {history.isError && <p className="mt-2 text-sm text-down">Could not load the chart.</p>}
+        {history.isError && <ErrorNotice message="Could not load the chart." onRetry={() => void history.refetch()} className="mt-2 text-sm" />}
       </section>
 
       <section aria-label="Key figures" className="mt-6 rounded-xl bg-card p-4 sm:p-6">
