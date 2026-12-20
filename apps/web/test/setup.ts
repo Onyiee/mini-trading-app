@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { toast } from "sonner";
 import { createElement } from "react";
 import { afterEach, vi } from "vitest";
@@ -9,6 +9,9 @@ vi.mock("@number-flow/react", () => ({
   default: ({ value, locales, format }: { value: number; locales?: string; format?: Intl.NumberFormatOptions }) =>
     createElement("span", null, new Intl.NumberFormat(locales, format).format(value)),
 }));
+
+// Cold starts (first run, CI) compile everything at once; the default 1s is too tight for async queries.
+configure({ asyncUtilTimeout: 4000 });
 
 afterEach(() => {
   cleanup();
