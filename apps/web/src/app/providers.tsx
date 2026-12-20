@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiProvider } from "../api/ApiProvider";
+import { NotFoundError } from "../api/client";
 import { FeedProvider } from "../features/live/FeedProvider";
 
 interface Props {
@@ -11,7 +12,15 @@ interface Props {
 }
 
 export function AppProviders({ apiBase, socketUrl, children }: Props) {
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          // A missing stock will not appear on retry.
+          queries: { retry: (count, error) => !(error instanceof NotFoundError) && count < 1 },
+        },
+      }),
+  );
   return (
     <ApiProvider baseUrl={apiBase}>
       <QueryClientProvider client={queryClient}>

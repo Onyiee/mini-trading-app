@@ -8,6 +8,7 @@ export function MarketsPage() {
 
   return (
     <>
+      <title>Markets · Sarwa</title>
       <h1 className="text-2xl font-semibold">Markets</h1>
       {isPending && <p className="mt-4 text-muted-strong">Loading stocks…</p>}
       {isError && <p className="mt-4 text-down">Could not load stocks.</p>}

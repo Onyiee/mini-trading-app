@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
+import { Link } from "react-router";
 import { dayChange, type Stock } from "@sarwa/shared";
 import { formatPercent, formatPrice, formatSignedPrice } from "../../lib/format";
 import { useLivePrice } from "../live/FeedProvider";
@@ -14,13 +15,18 @@ export function StockRow({ stock }: { stock: Stock }) {
   const Arrow = up ? ArrowUp : ArrowDown;
 
   return (
-    <li className={`grid ${COLUMNS} items-center gap-x-4 px-4 py-3 sm:px-6`}>
+    <li className={`relative grid ${COLUMNS} items-center gap-x-4 px-4 py-3 sm:px-6`}>
       <div className="flex min-w-0 items-center gap-3">
         <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-elevated text-xs font-semibold">
           {stock.symbol.slice(0, 2)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{stock.name}</p>
+          <Link
+            to={`/stocks/${stock.symbol}`}
+            className="block truncate text-sm font-medium after:absolute after:inset-0"
+          >
+            {stock.name}
+          </Link>
           <p className="font-num text-xs text-muted-strong">{stock.symbol}</p>
         </div>
       </div>

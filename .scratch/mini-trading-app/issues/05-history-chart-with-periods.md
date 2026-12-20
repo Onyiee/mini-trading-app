@@ -4,12 +4,12 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The history for each **Period** is generated deterministically, ends at the stock's current **Price**, and for 1D starts at the previous close
-- [ ] Switching **Period** updates the chart and the change figure together; the line is coloured by whether the **Period** was up or down
-- [ ] Hovering or touching the chart reads the price and time at that point
-- [ ] On 1D, new **Ticks** extend the chart live
-- [ ] The chart has a text alternative summarising start, end and direction
-- [ ] An ADR records the seeded mock market and how history is derived from it
-- [ ] Unit tests cover the history generator's invariants; integration tests cover each **Period** at the API boundary and switching **Periods** in the UI
+- [x] The history for each **Period** is generated deterministically, ends at the stock's current **Price**, and for 1D starts at the previous close
+- [x] Switching **Period** updates the chart and the change figure together; the line is coloured by whether the **Period** was up or down
+- [x] Hovering or touching the chart reads the price and time at that point
+- [x] On 1D, new **Ticks** extend the chart live
+- [x] The chart has a text alternative summarising start, end and direction
+- [x] An ADR records the seeded mock market and how history is derived from it
+- [x] Unit tests cover the history generator's invariants; integration tests cover each **Period** at the API boundary and switching **Periods** in the UI

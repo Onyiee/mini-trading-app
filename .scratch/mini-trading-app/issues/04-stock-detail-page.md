@@ -4,11 +4,11 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Selecting a stock opens its page at a stable address that can be reloaded or shared
-- [ ] The page shows the live price (updating), day change, key figures and description
-- [ ] Only this stock's **Ticks** are subscribed to while the page is open
-- [ ] A way back to the list is always visible
-- [ ] An unknown symbol shows a recoverable not-found page, not a blank screen or an error
-- [ ] Integration tests cover opening a stock, live updates on the page, and the not-found case
+- [x] Selecting a stock opens its page at a stable address that can be reloaded or shared
+- [x] The page shows the live price (updating), day change, key figures and description
+- [x] Only this stock's **Ticks** are subscribed to while the page is open
+- [x] A way back to the list is always visible
+- [x] An unknown symbol shows a recoverable not-found page, not a blank screen or an error
+- [x] Integration tests cover opening a stock, live updates on the page, and the not-found case
