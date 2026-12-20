@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+
+/* Tokens come from DESIGN.md (dark theme only). Inter and IBM Plex Sans stand in for BinanceNova / BinancePlex. */
+@theme {
+  --color-canvas: #0b0e11;
+  --color-card: #1e2329;
+  --color-elevated: #2b3139;
+  --color-hairline: #2b3139;
+  --color-body: #eaecef;
+  --color-muted: #707a8a;
+  --color-muted-strong: #929aa5;
+  --color-primary: #fcd535;
+  --color-primary-active: #f0b90b;
+  --color-on-primary: #181a20;
+  --color-up: #0ecb81;
+  --color-down: #f6465d;
+  --color-down-text: #f8566b; /* small text on cards: --color-down is 4.48:1 there, under WCAG AA */
+  --color-info: #3b82f6;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* DESIGN.md number-display (40px) and display-sm (32px); Tailwind's own 30/36px steps are not in the scale. */
+  --text-display-number: 40px;
+  --text-display-number--line-height: 1.1;
+  --text-display-number--letter-spacing: -0.3px;
+  --text-display-sm: 32px;
+  --text-display-sm--line-height: 1.2;
+
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Sans", "Inter Variable", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-canvas);
+  }
+  body {
+    @apply bg-canvas font-sans text-body antialiased;
+  }
+  /* DESIGN.md focus ring: 2px of info at 50% alpha. Alone it is only ~2:1 against the canvas, so a 1px solid
+     line sits inside it (3:1 needed for focus indicators). The solid line also survives forced-colors. */
+  :focus-visible {
+    outline: 1px solid var(--color-info);
+    outline-offset: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-info) 50%, transparent);
+  }
+}
+
+/* Motion is only ever a hint about what changed; nothing waits on it, and each piece restarts cleanly if triggered again. */
+@keyframes tick-up {
+  from {
+    color: var(--color-up);
+  }
+}
+@keyframes tick-down {
+  from {
+    color: var(--color-down-text);
+  }
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@layer utilities {
+  [data-tick="up"] {
+    animation: tick-up 450ms ease-out;
+  }
+  [data-tick="down"] {
+    animation: tick-down 450ms ease-out;
+  }
+  .route-in {
+    animation: route-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* While the pill is up, anything the browser scrolls into view (focus, anchors) stops short of it. Padding, not margin, so nothing moves. */
+@media (max-width: 600px) {
+  :root:has([data-feed="lost"]) {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 601px) {
+  :root:has([data-feed="lost"]) {
+    scroll-padding-top: 8rem;
+  }
+}

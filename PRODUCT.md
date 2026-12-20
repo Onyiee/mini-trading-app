@@ -13,13 +13,13 @@ TypeScript, React, Tailwind CSS, Express (frontend in React with Tailwind; Expre
 Retail investors tracking stocks: everyday people who browse stocks, check prices, and keep a watchlist of the ones they follow.
 
 ## Product Purpose
-Sarwa lets people browse a list of stocks, open a stock's detail view, and save stocks to watchlists. Tracking only for now: no buying or selling.
+Sarwa lets people browse a list of stocks, open a stock's detail view, and star stocks to keep them on a single watchlist. Tracking only for now: no buying or selling.
 
 ## Positioning
 Undecided. What makes Sarwa different from other stock trackers has not been confirmed.
 
 ## Capabilities and Constraints
-- Three core surfaces: stock list, stock detail, watchlist (including saving a stock to a watchlist).
+- Three core surfaces: stock list, stock detail, watchlist (starring a stock puts it on the one watchlist; there are no named lists).
 - Tracking only; no trade, buy or sell flows.
 - Undecided: data source, accounts or sign-in, hosting, product name styling.
 

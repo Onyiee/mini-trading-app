@@ -1,1 +1,9 @@
 .idea/
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.local
+.reticle/*
+!.reticle/flows/
+.scratch/*.log

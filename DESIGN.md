@@ -25,6 +25,7 @@ colors:
   on-dark: "#ffffff"
   trading-up: "#0ecb81"
   trading-down: "#f6465d"
+  trading-down-text: "#f8566b"
   accent-turquoise: "#2dbdb6"
   info: "#3b82f6"
   info-ring: "#3b82f6"
@@ -388,6 +389,7 @@ The system has two canvas modes that map to product context:
 ### Trading Semantics
 - **Trading Up** (`{colors.trading-up}` — #0ecb81): Price-up green, used as text color in tables, charts, and inline ticker arrows. Never as a button background.
 - **Trading Down** (`{colors.trading-down}` — #f6465d): Price-down red. Same usage rules as trading-up.
+- **Trading Down Text** (`{colors.trading-down-text}` — #f8566b): The same red, lightened just enough for small text on `{colors.surface-card-dark}` (4.9:1; `{colors.trading-down}` itself is 4.48:1, under the 4.5:1 WCAG AA minimum). Use for price-down text; keep `{colors.trading-down}` for lines, fills and large text. _Added during the web prototype's accessibility pass._
 
 ### Info / Focus
 - **Info** (`{colors.info}` — #3b82f6): Inline info badges and the focus-ring base. The Tailwind `--tw-ring-color` token surfaced by dembrandt — used on input focus.
@@ -457,7 +459,7 @@ Binance is denser than typical marketing sites — long-scroll pages mix hero ba
 | Soft hairline | 1px `{colors.hairline-on-dark}` or `{colors.hairline-on-light}` | Inputs, table dividers, FAQ row separators, secondary buttons |
 | Card surface | `{colors.surface-card-dark}` background on dark canvas, `{colors.canvas-light}` on light context — no shadow | All elevated cards (markets-table-card, QR-promo-card, feature-photo-card, trust-badges) |
 | Subtle drop shadow | Faint shadow visible only when a card sits over imagery | Used sparingly on the buy-crypto-amount-card on transactional pages |
-| Focus ring | `0 0 0 2px {colors.info-ring}` at 50% alpha | Input + button keyboard focus state |
+| Focus ring | `0 0 0 2px {colors.info-ring}` at 50% alpha, plus a 1px solid `{colors.info-ring}` outline inside it | Input + button keyboard focus state. The 50% ring alone is ~2:1 against `{colors.canvas-dark}`, under the 3:1 WCAG asks of focus indicators; the solid line carries the contrast. _Added during the web prototype's accessibility pass._ |
 
 The elevation philosophy is **flat surfaces with color-block separation**. Binance does not use heavy drop shadows or glassmorphism — depth comes from the contrast between `{colors.canvas-dark}` and `{colors.surface-card-dark}` (a 12-step lightness jump that reads as a clear elevation boundary).
 
