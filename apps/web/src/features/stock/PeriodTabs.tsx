@@ -9,7 +9,7 @@ export function PeriodTabs({ value, onChange }: { value: Period; onChange: (p: P
           type="button"
           aria-pressed={value === p}
           onClick={() => onChange(p)}
-          className={`h-9 min-w-11 rounded-md px-3 text-sm font-semibold pointer-coarse:h-11 ${
+          className={`h-9 min-w-10 rounded-md px-2 text-sm sm:min-w-11 sm:px-3 font-semibold pointer-coarse:h-11 ${
             value === p ? "bg-elevated text-body" : "text-muted-strong hover:text-body"
           }`}
         >

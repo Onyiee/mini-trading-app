@@ -4,7 +4,7 @@
 
 **Blocked by:** 08, 09, 10, 11
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] A `/break-ui` pass feeds worst-case data (very long names, one-letter names, empty and very large lists, extreme and tiny prices, many simultaneous **Ticks**) behind a development-only toggle that does not ship; everything that breaks is fixed
 - [ ] A layout-shift pass on slow connections at phone and desktop widths finds and fixes every shift

@@ -44,7 +44,7 @@ export default function PriceChart({ points, period, up }: { points: Point[]; pe
         />
         <YAxis
           orientation="right"
-          width={64}
+          width="auto"
           domain={["auto", "auto"]}
           tickCount={5}
           tickFormatter={formatPrice}

@@ -12,7 +12,14 @@ interface PriceState {
   setPrice: (symbol: string, price: number) => void;
 }
 
+/** The server accepts at most 50 symbols per request. */
+const MAX_SYMBOLS_PER_REQUEST = 50;
+
 type FeedSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
+
+function* batches(symbols: string[]) {
+  for (let i = 0; i < symbols.length; i += MAX_SYMBOLS_PER_REQUEST) yield symbols.slice(i, i + MAX_SYMBOLS_PER_REQUEST);
+}
 
 /** One socket and one price store per app. Screens subscribe by symbol, reference-counted. */
 export function createFeed(url?: string, clientId?: string) {
@@ -26,10 +33,12 @@ export function createFeed(url?: string, clientId?: string) {
   const refs = new Map<string, number>();
 
   function subscribe(symbols: string[]) {
-    if (!symbols.length || !socket.connected) return;
-    socket.emit("subscribe", { symbols }, (res) => {
-      if (res.ok) for (const q of res.quotes) store.getState().setPrice(q.symbol, q.price);
-    });
+    if (!socket.connected) return;
+    for (const batch of batches(symbols)) {
+      socket.emit("subscribe", { symbols: batch }, (res) => {
+        if (res.ok) for (const q of res.quotes) store.getState().setPrice(q.symbol, q.price);
+      });
+    }
   }
 
   socket.on("tick", (t) => store.getState().setPrice(t.symbol, t.price));
@@ -73,7 +82,7 @@ export function createFeed(url?: string, clientId?: string) {
             removed.push(symbol);
           }
         }
-        if (removed.length && socket.connected) socket.emit("unsubscribe", { symbols: removed });
+        if (socket.connected) for (const batch of batches(removed)) socket.emit("unsubscribe", { symbols: batch });
       };
     },
   };

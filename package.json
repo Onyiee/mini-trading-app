@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w @sarwa/api\" \"npm run dev -w @sarwa/web\"",
+    "dev:break": "concurrently -k -n api,web -c blue,green \"npm run dev:break -w @sarwa/api\" \"npm run dev -w @sarwa/web\"",
     "dev:reticle": "concurrently -k -n api,web -c blue,green \"npm run dev -w @sarwa/api\" \"npm run dev:reticle -w @sarwa/web\"",
     "build": "npm run build -w @sarwa/web",
     "typecheck": "npm run typecheck --workspaces --if-present",

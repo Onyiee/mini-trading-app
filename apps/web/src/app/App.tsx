@@ -61,7 +61,7 @@ export function App() {
           <Nav />
         </div>
       </header>
-      <main key={pathname} className="route-in mx-auto max-w-5xl px-4 py-8">
+      <main key={pathname} className="route-in mx-auto min-h-[calc(100dvh-3.5rem)] max-w-5xl px-4 py-8">
         <Routes>
           <Route path="/" element={<MarketsPage />} />
           <Route path="/stocks/:symbol" element={<StockPage />} />

@@ -75,14 +75,14 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
   return (
     <article className="mt-2">
       <title>{`${stock.name} (${stock.symbol}) · Sarwa`}</title>
-      <header className="flex items-center gap-3">
-        <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-elevated text-sm font-semibold">
+      <header className="flex items-start gap-3">
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-elevated text-sm font-semibold">
           {stock.symbol.slice(0, 2)}
         </span>
-        <h1 className="text-xl font-semibold">
+        <h1 className="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">
           {stock.name} <span className="font-num text-base font-medium text-muted-strong">{stock.symbol}</span>
         </h1>
-        <div className="ml-auto">
+        <div className="ml-auto shrink-0">
           <WatchButton symbol={stock.symbol} name={stock.name} />
         </div>
       </header>

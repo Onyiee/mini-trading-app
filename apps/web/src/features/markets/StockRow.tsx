@@ -25,7 +25,9 @@ export function StockRow({ stock }: { stock: Stock }) {
         <div className="min-w-0">
           <Link
             to={`/stocks/${stock.symbol}`}
-            className="block truncate text-sm font-medium after:absolute after:inset-0"
+            title={stock.name}
+            // Names identify the row, so on narrow screens they wrap onto a second line before they are cut.
+            className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere] after:absolute after:inset-0 sm:line-clamp-1"
           >
             {stock.name}
           </Link>

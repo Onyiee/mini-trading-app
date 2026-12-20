@@ -1,0 +1,38 @@
+[api] 
+[api] > start
+[api] > tsx src/main.ts --break-ui=many
+[api] 
+[web] 
+[web] > dev
+[web] > vite
+[web] 
+[api] api listening on http://127.0.0.1:3001 (break-ui: many)
+[web] 
+[web]   [32m[1mVITE[22m v8.4.4[39m  [2mready in [0m[1m733[22m[2m[0m ms[22m
+[web] 
+[web]   [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+[web] [2m3:22:23 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[web] [2m3:22:32 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/features/live/FeedProvider.tsx[22m
+[web] [2m3:22:32 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/features/live/FeedProvider.tsx[22m Could not Fast Refresh ("useFeed" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[web] [2m3:22:32 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/App.tsx, /src/app/providers.tsx, /src/features/watchlist/WatchlistPage.tsx, /src/features/watchlist/WatchlistSync.tsx, /src/features/stock/StockPage.tsx, /src/features/markets/StockTable.tsx, /src/features/markets/StockRow.tsx[22m
+[web] [2m3:23:43 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/features/live/FeedProvider.tsx[22m
+[web] [2m3:23:43 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/features/live/FeedProvider.tsx[22m Could not Fast Refresh ("useFeed" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[web] [2m3:23:43 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/App.tsx, /src/app/providers.tsx, /src/features/watchlist/WatchlistPage.tsx, /src/features/watchlist/WatchlistSync.tsx, /src/features/stock/StockPage.tsx, /src/features/markets/StockTable.tsx, /src/features/markets/StockRow.tsx[22m
+[web] [2m3:23:43 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[web] npm error Lifecycle script `dev` failed with error:
+[web] npm error code 4294967295
+[web] npm error path C:\Users\USER\Desktop\sarwa\apps\web
+[web] npm error workspace @sarwa/web
+[web] npm error location C:\Users\USER\Desktop\sarwa\apps\web
+[web] npm error command failed
+[web] npm error command C:\WINDOWS\system32\cmd.exe /d /s /c vite
+[api] npm error Lifecycle script `start` failed with error:
+[api] npm error code 4294967295
+[api] npm error path C:\Users\USER\Desktop\sarwa\apps\api
+[api] npm error workspace @sarwa/api
+[api] npm error location C:\Users\USER\Desktop\sarwa\apps\api
+[api] npm error command failed
+[api] npm error command C:\WINDOWS\system32\cmd.exe /d /s /c tsx src/main.ts --break-ui=many
+[api] npm run start -w @sarwa/api -- --break-ui=many exited with code 4294967295
+--> Sending SIGTERM to other processes..
+[web] npm run dev -w @sarwa/web exited with code 4294967295
