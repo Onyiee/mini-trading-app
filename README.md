@@ -65,7 +65,7 @@ packages/shared  Zod schemas and types for every request, response and event
 - Zod validates requests and event payloads on the server and every response on the client.
 - The market is a seeded random walk. History is generated to end at the current price ([ADR 0002](docs/adr/0002-seeded-mock-market-and-derived-history.md)).
 - Design follows [DESIGN.md](DESIGN.md) (dark theme). It gained one token during the accessibility pass, `trading-down-text`, because the original red is 4.48:1 on cards, just under the AA minimum for small text.
-- Domain terms are defined in [GLOSSARY.md](GLOSSARY.md). The spec and tickets are under `.scratch/mini-trading-app/`.
+- Domain terms are defined in [GLOSSARY.md](GLOSSARY.md); significant decisions are in [docs/adr](docs/adr).
 
 ### Stress-testing the UI
 
@@ -74,6 +74,90 @@ packages/shared  Zod schemas and types for every request, response and event
 ### Developer tooling
 
 `.mcp.json` configures the Chrome DevTools MCP server and the Reticle MCP server, both pinned to exact versions with telemetry off. The commands use `cmd /c npx` because the project was built on Windows; on macOS or Linux change `command` to `npx` and drop the `/c`.
+
+## How it was built
+
+The work was done with Claude Code over two days (19–20 December 2026), in this order. The commit history follows it.
+
+1. **Set-up first, code later.** Before any application code the repository got its rules: [DESIGN.md](DESIGN.md) (the Binance-style design system supplied with the brief) as the single source of truth for visuals, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) telling every agent to follow it, and `PRODUCT.md` (retail investors, web, tracking only) written through the Impeccable `init` interview. The skill packs described below were installed and committed in separate commits, and the stack was pinned in `PRODUCT.md`.
+2. **A throwaway prototype, then a reset.** A first prototype was built to see the screens and critiqued against DESIGN.md. It was then deleted on purpose: the spec says nothing from it carries over, so the real build was not shaped by a rushed first pass.
+3. **Grilling the brief.** The brief was put through an interview (`/grill-with-docs`) that questioned each decision and recorded the answers. It produced the glossary ([GLOSSARY.md](GLOSSARY.md)), the scope decisions, and the three ADRs. Examples: is this a trading app (no), what does a watchlist belong to without sign-in (an anonymous client), what does "live" mean with no data provider (a seeded simulation).
+4. **Spec, seams, tickets.** The agreed decisions became a spec with 52 user stories and an explicit testing plan: two test seams (the API boundary, and the UI at route level) plus a few browser journeys. The spec was cut into 12 vertical slices, each demonstrable on its own, with the tickets it depends on listed.
+5. **Implementation, ticket by ticket.** Tickets were built in dependency order, test-first at the agreed seams, with type-checking after each change, single test files while working, and the full suite at the end of a slice. Each commit names the tickets it closes.
+
+   | Tickets | What landed |
+   | --- | --- |
+   | 01 | Monorepo, shared contract, test runners at both seams, Playwright, MCP servers, ADR 0001 |
+   | 02–03 | Markets list with live prices, day change, sparkline, search, filters |
+   | 04–05 | Stock detail and the history chart with periods |
+   | 06–07 | Star and the Watchlist, kept consistent across screens and tabs |
+   | 08–09 | Reconnect and error states; API hardening with attack tests |
+   | 10–11 | Accessibility scan; purposeful motion |
+   | 12 | Worst-case data, layout shift, README, whole-branch review |
+
+6. **Improvement passes after the features worked.** These found real problems, and each is a commit:
+   - *Worst-case data* (`/break-ui`): a micro-cap stock showed a market cap of "$0B", the chart's price axis was clipped, the `5Y` tab was cut off at 320px, and a list of more than 50 stocks made the whole live subscription invalid because the server accepts 50 symbols per request. All fixed; the fixtures stay in `apps/api/src/dev/` as a regression check.
+   - *Layout shift*: the footer jumped when content loaded and the connection notice pushed content down. Both fixed and now guarded by a test that measures shift on a slowed API.
+   - *Accessibility*: the axe scan caught red price text at 4.48:1 on cards, just under the AA minimum. That led to one new design token, flagged in DESIGN.md rather than hidden.
+   - *A tried-and-reverted optimisation*: batching ticks with `requestAnimationFrame` made long tasks worse (245 ms against 64 ms with 400 rows), so it was reverted and the real fix, virtualisation, is listed under known limitations instead.
+   - *Two review rounds.* A whole-branch review by two parallel agents, one checking the code against the documented standards and one against the spec, found among other things that socket payloads were trusted on the client, that one person could multiply their rate limit by opening more sockets, and that the toggle said "Watch" where the glossary says "Star". Those were fixed, along with type and spacing values off DESIGN.md's scale, a focus ring weaker than specified, duplicated style code, and a real bug: the 1D chart stamped live ticks with the device's clock, so a wrong clock hid them. Ticks now carry the server's time, with a test.
+   - *Found by looking*: on a 320px phone the "prices paused" notice covered the back link so it could not be tapped while offline. It moved to the bottom on phones, lets taps through, keeps toasts above it, and keyboard focus now scrolls clear of it. Each of these has a test that fails without the fix.
+7. **Verification from scratch.** The final state was cloned into a clean directory and checked there with `npm ci`, lint, type-check, the unit and integration tests, a production build and the browser tests, so nothing depended on files that only exist on one machine.
+
+## Technical decisions
+
+**Why Socket.IO.** The brief asks for bidirectional real-time communication, and the app needs more than a one-way price feed: clients subscribe to the symbols on screen, unsubscribe when they leave, and are told when their watchlist changes in another tab. Socket.IO gives rooms (one per symbol and one per client), acknowledgements for subscribe requests, and reconnection with backoff, so none of that is hand-rolled. A server only sends a tick to clients subscribed to that symbol.
+
+**Why one shared Zod contract.** `packages/shared` holds the schema for every request, response and event, and both sides import it. The server validates everything that comes in; the client validates everything that comes back, including socket payloads, because a price from the network is not trusted just because it came from our own server. Types are inferred from the schemas, so the contract cannot drift between client and server, and a change to it fails the type-check on both sides at once.
+
+**Why TanStack Query for server data and Zustand for live prices.** They have different shapes. Stocks, history and the watchlist are fetched, cached, retried and invalidated, which is what Query does, and starring needs an optimistic update with rollback, which its mutations support. Live prices arrive about once a second per stock and are read by many components, so they sit in a small Zustand store that components select from by symbol: a tick re-renders only the rows showing that stock and never triggers a refetch. One socket feeds the store, with reference-counted subscriptions so a stock stays subscribed while any screen shows it.
+
+**Why a simulated market, derived history.** There must be no external data provider, and the app must be testable. The market is a seeded random walk with an injectable random source and clock, so tests assert exact prices. History is generated on request to end exactly at the live price, so the headline, day change and chart can never disagree. The cost is that history is not real or persistent ([ADR 0002](docs/adr/0002-seeded-mock-market-and-derived-history.md)).
+
+**Why tracking only, not trading.** Every required feature is browse, watch, chart and star. Trading would add money movement, accounts and a real data store, which is a separate product, not a larger version of this one. The app says its data is simulated and builds none of the trading surface ([ADR 0001](docs/adr/0001-tracking-only-no-trading.md)).
+
+**Why the watchlist lives on the server, per anonymous client.** With no sign-in, the choices were local storage only or a server-held list keyed by an anonymous id. The brief asks for a backend that owns state, and one source of truth makes "consistent across the app and across tabs" a property of the design instead of a synchronisation problem. The id is treated as a secret (header only, never logged or echoed) ([ADR 0003](docs/adr/0003-anonymous-client-watchlist.md)).
+
+**Why tests at two seams, without mocks.** API tests drive a real server over real HTTP and sockets; UI tests render the real routes against that same server and assert on the accessibility tree. They check behaviour a user could see and survive refactoring. Unit tests are reserved for pure logic. Browser tests are a thin layer on top, covering the whole stack, accessibility, motion and layout shift.
+
+**Smaller choices.** The chart library (Recharts) was picked by comparing it with visx and lightweight-charts for this use, and is loaded lazily so the list page does not pay for it. Rolling prices use NumberFlow, with a plain-text copy for screen readers. Toasts use Sonner. The design's licensed fonts are replaced by Inter and IBM Plex Sans.
+
+## Tools and AI workflow
+
+**Claude Code did the building.** The project was built in Claude Code (the desktop app) with a Claude Sonnet model; commits carry a `Co-Authored-By` line. The human decisions were the brief, the answers in the interview, scope, and approving or rejecting each step. Nothing was pushed until it was asked for.
+
+**Instructions the agent reads every session.**
+
+- [AGENTS.md](AGENTS.md) makes [DESIGN.md](DESIGN.md) mandatory for any UI work and says that a conflict with it must be raised, not silently overridden. [CLAUDE.md](CLAUDE.md) points to it and records where issues, triage labels and domain docs live (`docs/agents/`).
+- [GLOSSARY.md](GLOSSARY.md) fixes the vocabulary (Stock, Tick, Watchlist, Star, Client) so code, tests and copy use the same words. Review caught the UI using "Watch" where the glossary says "Star", and it was changed to match.
+- ADRs in [docs/adr](docs/adr) record the decisions above.
+- A "ponytail" plugin (enabled in `.claude/settings.json`) kept changes to the smallest complete diff, with a note on what was skipped.
+
+**Skills.** Skills are packaged instructions the agent loads for a type of task. The brief named several, and they were installed up front and committed under `.agents/skills/` (sources and hashes in `skills-lock.json`):
+
+| Source | Installed for |
+| --- | --- |
+| mattpocock/skills | Planning and delivery: `grill-with-docs`, `to-spec`, `to-tickets`, `implement` with `tdd`, `code-review` |
+| Impeccable (`.claude/skills/impeccable`) | Project design context (`PRODUCT.md`) and design critique against DESIGN.md |
+| Leonxlnx/taste-skill (`design-taste-frontend`), `pick-ui-library` | Design direction and choosing UI libraries |
+| emilkowalski/skills | Motion guidance: purposeful, interruptible, reduced-motion aware |
+| jakubkrehel/skills | Accessibility, layout, typography, colour and motion checklists |
+| `break-ui` | The worst-case-data pass |
+| getsentry/skills (`find-bugs`, `code-simplifier`), `sentry-code-review` | Bug, security and simplification review lenses |
+| vercel-labs/agent-skills, `modern-web-guidance`, `playwright-cli` | React performance and composition, current web-platform practice, browser automation |
+
+Most of these packs are far larger than this project needed. The ones actually run as steps in this build were `grill-with-docs`, `setup-matt-pocock-skills`, `to-spec`, `to-tickets`, `implement` (and through it `tdd`), `code-review`, `break-ui`, Impeccable (`init` and a critique) and `pick-ui-library`. Bug-finding, security and simplification review happened through the hardening ticket (09), the worst-case pass and the whole-branch review rounds, not as separate runs of the Sentry skills.
+
+**MCP servers** (`.mcp.json`, versions pinned, telemetry off). *Chrome DevTools MCP* gives an agent a real browser's console, network, layout and performance data. *Reticle* connects an agent to the running UI through a development-only Vite plugin (`npm run dev:reticle`); it is absent from production builds, and a Playwright check confirms that. Both are configured as the brief asked. The visual checks in this build, including every phone-width inspection, were made with the Claude app's built-in browser pane and Playwright, so neither MCP server was the main way the UI was checked.
+
+**Sub-agents.** The whole-branch review ran as two parallel sub-agents with fresh context: one for standards (DESIGN.md, AGENTS.md, GLOSSARY.md, ADRs), one for the spec. Their findings were checked before being acted on, and reported separately rather than merged.
+
+**Working rules that mattered.**
+
+- Decide before building: the interview and the written spec came first, and the spec is what the tests were derived from.
+- Verify in the running app, not only in tests: several real bugs above were found by looking at 320px, or by feeding the worst data, and then each was pinned with a test that fails without the fix.
+- Treat tool and sub-agent output as input to be checked, not as instructions.
+- Keep local, machine-specific things out of git: `.claude/settings.local.json` and the duplicate copies of skills under `.claude/skills/` are not committed.
 
 ## Assumptions
 
