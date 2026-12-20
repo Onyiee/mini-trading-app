@@ -1,14 +1,16 @@
 import NumberFlow from "@number-flow/react";
 import { lazy, Suspense, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowLeft, ArrowUp } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { priceChange, type Period, type StockDetail as Detail } from "@sarwa/shared";
 import { NotFoundError } from "../../api/client";
 import { useApi } from "../../api/ApiProvider";
-import { formatMarketCap, formatPercent, formatPrice, formatSignedPrice, formatVolume } from "../../lib/format";
+import { card, cardPadding } from "../../components/ui";
+import { PriceChange } from "../../components/PriceChange";
+import { formatMarketCap, formatPrice, formatVolume } from "../../lib/format";
 import { useLivePrice, useLiveSymbols } from "../live/FeedProvider";
-import { WatchButton } from "../watchlist/StarButton";
+import { StarToggle } from "../watchlist/StarButton";
 import { ErrorNotice } from "../../components/ErrorNotice";
 import { ChartBoundary } from "./ChartBoundary";
 import { NotFoundPage } from "./NotFoundPage";
@@ -38,7 +40,7 @@ export function StockPage() {
 
   return (
     <>
-      <Link to="/" className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-muted-strong hover:text-body pointer-coarse:h-11">
+      <Link to="/" className="inline-flex h-10 items-center gap-2 text-sm font-medium text-muted-strong hover:text-body pointer-coarse:h-11">
         <ArrowLeft aria-hidden="true" className="size-4" />
         Markets
       </Link>
@@ -67,7 +69,6 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
   const base = series ? series[0]!.price : stock.previousClose;
   const { amount, percent } = priceChange(price, base);
   const up = amount >= 0;
-  const Arrow = up ? ArrowUp : ArrowDown;
   const summary = series
     ? `${shown!.period} price chart. From ${formatPrice(base)} to ${formatPrice(price)}, ${up ? "up" : "down"} ${Math.abs(percent).toFixed(2)}%.`
     : "Price chart loading";
@@ -83,25 +84,23 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
           {stock.name} <span className="font-num text-base font-medium text-muted-strong">{stock.symbol}</span>
         </h1>
         <div className="ml-auto shrink-0">
-          <WatchButton symbol={stock.symbol} name={stock.name} />
+          <StarToggle symbol={stock.symbol} name={stock.name} />
         </div>
       </header>
 
-      <p data-testid="price" className="mt-4 font-num text-4xl font-bold tracking-tight tabular-nums">
+      <p data-testid="price" className="mt-4 font-num text-display-sm font-bold tabular-nums sm:text-display-number">
         {/* The rolling digits are not exposed to assistive technology, so the value is also given as plain text. */}
         <span className="sr-only">{formatPrice(price)}</span>
         <span aria-hidden="true">
           <NumberFlow value={price} locales="en-US" format={{ style: "currency", currency: "USD" }} />
         </span>
       </p>
-      <p data-testid="period-change" className={`mt-1 flex items-center gap-1.5 font-num text-base font-medium tabular-nums ${up ? "text-up" : "text-down-text"}`}>
-        <Arrow aria-hidden="true" className="size-4" />
-        <span className="sr-only">{up ? "Up" : "Down"} </span>
-        {formatSignedPrice(amount)} ({formatPercent(percent)})
-        <span className="font-sans font-normal text-muted-strong">{PERIOD_LABEL[shown?.period ?? "1D"]}</span>
+      <p data-testid="period-change" className="mt-1 flex flex-wrap items-center gap-x-2 text-base">
+        <PriceChange amount={amount} percent={percent} />
+        <span className="text-muted-strong">{PERIOD_LABEL[shown?.period ?? "1D"]}</span>
       </p>
 
-      <section aria-label="Price history" className="mt-6 rounded-xl bg-card p-4 sm:p-6">
+      <section aria-label="Price history" className={`mt-6 ${card} ${cardPadding}`}>
         <PeriodTabs value={period} onChange={setPeriod} />
         <div role="img" aria-label={summary} className={`mt-4 h-56 sm:h-80 transition-opacity duration-200 ${history.isPlaceholderData ? "opacity-50" : ""}`}>
           {series && (
@@ -115,7 +114,7 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
         {history.isError && <ErrorNotice message="Could not load the chart." onRetry={() => void history.refetch()} className="mt-2 text-sm" />}
       </section>
 
-      <section aria-label="Key figures" className="mt-6 rounded-xl bg-card p-4 sm:p-6">
+      <section aria-label="Key figures" className={`mt-6 ${card} ${cardPadding}`}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
           <Figure label="Previous close" value={formatPrice(stock.previousClose)} />
           <Figure label="Day range" value={`${formatPrice(Math.min(stock.dayLow, price))} – ${formatPrice(Math.max(stock.dayHigh, price))}`} />
@@ -126,7 +125,7 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
         </dl>
       </section>
 
-      <section aria-label="About" className="mt-6 rounded-xl bg-card p-4 sm:p-6">
+      <section aria-label="About" className={`mt-6 ${card} ${cardPadding}`}>
         <h2 className="text-base font-semibold">About {stock.name}</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-strong">{stock.description}</p>
       </section>

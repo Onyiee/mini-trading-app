@@ -459,7 +459,7 @@ Binance is denser than typical marketing sites — long-scroll pages mix hero ba
 | Soft hairline | 1px `{colors.hairline-on-dark}` or `{colors.hairline-on-light}` | Inputs, table dividers, FAQ row separators, secondary buttons |
 | Card surface | `{colors.surface-card-dark}` background on dark canvas, `{colors.canvas-light}` on light context — no shadow | All elevated cards (markets-table-card, QR-promo-card, feature-photo-card, trust-badges) |
 | Subtle drop shadow | Faint shadow visible only when a card sits over imagery | Used sparingly on the buy-crypto-amount-card on transactional pages |
-| Focus ring | `0 0 0 2px {colors.info-ring}` at 50% alpha | Input + button keyboard focus state |
+| Focus ring | `0 0 0 2px {colors.info-ring}` at 50% alpha, plus a 1px solid `{colors.info-ring}` outline inside it | Input + button keyboard focus state. The 50% ring alone is ~2:1 against `{colors.canvas-dark}`, under the 3:1 WCAG asks of focus indicators; the solid line carries the contrast. _Added during the web prototype's accessibility pass._ |
 
 The elevation philosophy is **flat surfaces with color-block separation**. Binance does not use heavy drop shadows or glassmorphism — depth comes from the contrast between `{colors.canvas-dark}` and `{colors.surface-card-dark}` (a 12-step lightness jump that reads as a clear elevation boundary).
 

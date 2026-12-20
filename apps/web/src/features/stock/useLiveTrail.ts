@@ -13,7 +13,8 @@ export function useLiveTrail(symbol: string) {
     return feed.store.subscribe((state, prev) => {
       const price = state.prices[symbol];
       if (price === undefined || price === prev.prices[symbol]) return;
-      setTrail((t) => [...t.slice(-(MAX_POINTS - 1)), { t: Date.now(), price }]);
+      // Stamped with the server's time, so a device clock that is wrong cannot hide or misplace ticks on the chart.
+      setTrail((t) => [...t.slice(-(MAX_POINTS - 1)), { t: state.at[symbol]!, price }]);
     });
   }, [feed, symbol]);
 

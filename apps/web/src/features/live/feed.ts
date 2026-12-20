@@ -9,7 +9,9 @@ interface PriceState {
   status: Status;
   /** Latest live price per symbol; absent until the first tick or subscribe ack. */
   prices: Record<string, number>;
-  setPrice: (symbol: string, price: number) => void;
+  /** When each price was set, by the server's clock (the same clock as chart history), never this device's. */
+  at: Record<string, number>;
+  setPrice: (symbol: string, price: number, at: number) => void;
 }
 
 /** The server accepts at most 50 symbols per request. */
@@ -26,7 +28,8 @@ export function createFeed(url?: string, clientId?: string) {
   const store = createStore<PriceState>()((set) => ({
     status: "connecting",
     prices: {},
-    setPrice: (symbol, price) => set((s) => ({ prices: { ...s.prices, [symbol]: price } })),
+    at: {},
+    setPrice: (symbol, price, at) => set((s) => ({ prices: { ...s.prices, [symbol]: price }, at: { ...s.at, [symbol]: at } })),
   }));
   // The client id lets the server tell this person's other tabs when the watchlist changes.
   const socket: FeedSocket = io(url, { autoConnect: false, auth: { clientId } });
@@ -44,7 +47,7 @@ export function createFeed(url?: string, clientId?: string) {
   // Anything arriving over the socket is checked against the shared contract before it reaches the UI.
   function applyTick(raw: unknown) {
     const tick = TickSchema.safeParse(raw);
-    if (tick.success) store.getState().setPrice(tick.data.symbol, tick.data.price);
+    if (tick.success) store.getState().setPrice(tick.data.symbol, tick.data.price, tick.data.at);
   }
   socket.on("tick", applyTick);
   // Re-subscribe after any (re)connect: the server forgets rooms when a socket drops.

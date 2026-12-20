@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { ErrorNotice } from "../../components/ErrorNotice";
+import { card, primaryButton } from "../../components/ui";
 import { useApi } from "../../api/ApiProvider";
 import { StockList } from "../markets/StockList";
 import { useLiveSymbols } from "../live/FeedProvider";
@@ -28,13 +29,13 @@ export function WatchlistPage() {
         />
       )}
       {stocks.data && watchlist.data && (
-        <section aria-label="Watchlist" className="mt-6 rounded-xl bg-card">
+        <section aria-label="Watchlist" className={`mt-6 ${card}`}>
           {starred.length > 0 ? (
             <StockList stocks={starred} />
           ) : (
-            <div role="status" className="flex flex-col items-center gap-4 px-4 py-16 text-center">
+            <div role="status" className="flex flex-col items-center gap-4 px-4 py-12 text-center">
               <p className="text-muted-strong">Your watchlist is empty. Star a stock to add it here.</p>
-              <Link to="/" className="inline-flex h-10 items-center rounded-md bg-primary px-6 text-sm font-semibold text-on-primary pointer-coarse:h-11">
+              <Link to="/" className={primaryButton}>
                 Browse markets
               </Link>
             </div>

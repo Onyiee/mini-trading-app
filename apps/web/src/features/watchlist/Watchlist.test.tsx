@@ -15,7 +15,7 @@ afterEach(() => vi.restoreAllMocks());
 const newId = () => crypto.randomUUID();
 const saved = async (clientId: string) =>
   WatchlistSchema.parse(await (await fetch(`${server.url}/api/watchlist`, { headers: { [CLIENT_ID_HEADER]: clientId } })).json()).symbols;
-const star = (name: string) => screen.findByRole("button", { name: `Watch ${name}` });
+const star = (name: string) => screen.findByRole("button", { name: `Star ${name}` });
 
 describe("starring from the Markets list", () => {
   it("takes effect on screen and is saved on the server", async () => {
@@ -107,7 +107,7 @@ describe("Watchlist screen", () => {
     const user = userEvent.setup();
     renderApp(server, "/");
     await user.click(await star("Apple Inc."));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Watch Apple Inc." })).toHaveAttribute("aria-pressed", "true"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Star Apple Inc." })).toHaveAttribute("aria-pressed", "true"));
 
     renderApp(server, "/watchlist", { clientId: newId() });
 
@@ -124,7 +124,7 @@ describe("consistency across the app", () => {
     await user.click(screen.getByRole("link", { name: /^Watchlist/ }));
     const region = await screen.findByRole("region", { name: "Watchlist" });
 
-    await user.click(await within(region).findByRole("button", { name: "Watch Apple Inc." }));
+    await user.click(await within(region).findByRole("button", { name: "Star Apple Inc." }));
     expect(await screen.findByText(/watchlist is empty/i)).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "Undo" }));
 
@@ -132,12 +132,12 @@ describe("consistency across the app", () => {
     await waitFor(async () => expect(await saved(clientId)).toEqual(["AAPL"]));
   });
 
-  it("has a labelled Watch control on the detail page that agrees with the list and the Watchlist", async () => {
+  it("has a labelled Star control on the detail page that agrees with the list and the Watchlist", async () => {
     const user = userEvent.setup();
     renderApp(server, "/stocks/AAPL");
 
-    await user.click(await screen.findByRole("button", { name: "Watch" }));
-    expect(await screen.findByRole("button", { name: "Watching" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Star" }));
+    expect(await screen.findByRole("button", { name: "Starred" })).toBeInTheDocument();
 
     await user.click(within(screen.getByRole("main")).getByRole("link", { name: "Markets" }));
     expect(await star("Apple Inc.")).toHaveAttribute("aria-pressed", "true");
@@ -155,7 +155,7 @@ describe("consistency across the app", () => {
     const tabTwo = renderApp(server, "/watchlist", { clientId });
     expect(await within(tabTwo.container).findByText(/watchlist is empty/i)).toBeInTheDocument();
 
-    await user.click(await within(tabOne.container).findByRole("button", { name: "Watch Apple Inc." }));
+    await user.click(await within(tabOne.container).findByRole("button", { name: "Star Apple Inc." }));
 
     expect(await within(tabTwo.container).findByText("Apple Inc.")).toBeInTheDocument();
   });

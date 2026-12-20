@@ -10,7 +10,7 @@ export function StockList({ stocks }: { stocks: Stock[] }) {
         <span className="text-right">Price</span>
         <span className="text-right">Day change</span>
         <span className="text-right">Today</span>
-        <span className="text-right">Watch</span>
+        <span className="text-right">Star</span>
       </div>
       <ul className="divide-y divide-hairline border-t border-hairline">
         {stocks.map((stock) => (

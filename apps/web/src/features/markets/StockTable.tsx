@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Search, X } from "lucide-react";
 import type { Stock } from "@sarwa/shared";
 import { useFeed, useLiveSymbols } from "../live/FeedProvider";
+import { card, secondaryButton, tabButton } from "../../components/ui";
 import { StockList } from "./StockList";
 
 const FILTERS = [
@@ -40,7 +41,7 @@ export function StockTable({ stocks }: { stocks: Stock[] }) {
   const visible = stocks.filter((s) => matches(s, query) && (!members || members.has(s.symbol)));
 
   return (
-    <section aria-label="Stocks" className="mt-6 rounded-xl bg-card">
+    <section aria-label="Stocks" className={`mt-6 ${card}`}>
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div role="group" aria-label="Filter" className="flex gap-1">
           {FILTERS.map(({ id, label }) => (
@@ -49,9 +50,7 @@ export function StockTable({ stocks }: { stocks: Stock[] }) {
               type="button"
               aria-pressed={filter === id}
               onClick={() => chooseFilter(id)}
-              className={`h-9 rounded-md px-4 text-sm font-semibold pointer-coarse:h-11 ${
-                filter === id ? "bg-elevated text-body" : "text-muted-strong hover:text-body"
-              }`}
+              className={`${tabButton(filter === id)} px-4`}
             >
               {label}
             </button>
@@ -65,7 +64,7 @@ export function StockTable({ stocks }: { stocks: Stock[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name or symbol"
-            className="h-10 w-full rounded-lg border border-hairline bg-canvas pr-3 pl-9 text-sm placeholder:text-muted-strong pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-lg border border-hairline bg-canvas pr-3 pl-10 text-sm placeholder:text-muted-strong pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
       </div>
@@ -76,11 +75,7 @@ export function StockTable({ stocks }: { stocks: Stock[] }) {
         <div role="status" className="flex flex-col items-center gap-3 border-t border-hairline px-4 py-12 text-center">
           <p className="text-muted-strong">No stocks match {query ? <>“{query}”</> : "this filter"}.</p>
           {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-elevated px-3 text-sm font-semibold pointer-coarse:h-11"
-            >
+            <button type="button" onClick={() => setQuery("")} className={secondaryButton}>
               <X aria-hidden="true" className="size-4" />
               Clear search
             </button>

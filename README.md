@@ -88,6 +88,5 @@ packages/shared  Zod schemas and types for every request, response and event
 - **Sub-dollar prices show two decimals.** The simulated market rounds to cents, so a $0.03 stock cannot show its real movement.
 - **In-memory state and per-process rate limits.** Fine for a demo; a multi-instance deployment needs a shared store for watchlists and limits.
 - **History is generated, not recorded**, so a refresh of the same period returns the same shape, but the shape is not a real price history.
-- **Period tabs are 40px wide on very narrow phones** (about 320px), slightly under the 44px touch target, because six tabs must fit in one row.
 - **Names are truncated in the dense desktop list** (full name in a tooltip and on the detail page).
 - The accessibility scan is automated. It does not replace testing with a real screen reader.
