@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SymbolSchema } from "./stock";
+import type { Watchlist } from "./watchlist";
 
 export const TickSchema = z.object({
   symbol: SymbolSchema,
@@ -17,6 +18,8 @@ export type SubscribeAck =
 
 export interface ServerToClientEvents {
   tick: (tick: Tick) => void;
+  /** Sent to every connection of a client whenever its watchlist changes. */
+  "watchlist:changed": (watchlist: Watchlist) => void;
 }
 
 export interface ClientToServerEvents {

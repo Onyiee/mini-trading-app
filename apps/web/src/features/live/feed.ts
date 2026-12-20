@@ -1,6 +1,6 @@
 import { io, type Socket } from "socket.io-client";
 import { createStore } from "zustand/vanilla";
-import type { ClientToServerEvents, ServerToClientEvents } from "@sarwa/shared";
+import type { ClientToServerEvents, ServerToClientEvents, Watchlist } from "@sarwa/shared";
 
 interface PriceState {
   /** Latest live price per symbol; absent until the first tick or subscribe ack. */
@@ -11,12 +11,13 @@ interface PriceState {
 type FeedSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 /** One socket and one price store per app. Screens subscribe by symbol, reference-counted. */
-export function createFeed(url?: string) {
+export function createFeed(url?: string, clientId?: string) {
   const store = createStore<PriceState>()((set) => ({
     prices: {},
     setPrice: (symbol, price) => set((s) => ({ prices: { ...s.prices, [symbol]: price } })),
   }));
-  const socket: FeedSocket = io(url, { autoConnect: false });
+  // The client id lets the server tell this person's other tabs when the watchlist changes.
+  const socket: FeedSocket = io(url, { autoConnect: false, auth: { clientId } });
   const refs = new Map<string, number>();
 
   function subscribe(symbols: string[]) {
@@ -32,6 +33,11 @@ export function createFeed(url?: string) {
 
   return {
     store,
+    /** Calls `listener` when the watchlist changes in any of this person's tabs. */
+    onWatchlistChanged(listener: (watchlist: Watchlist) => void) {
+      socket.on("watchlist:changed", listener);
+      return () => void socket.off("watchlist:changed", listener);
+    },
     connect: () => void socket.connect(),
     disconnect: () => void socket.disconnect(),
     /** Returns a function that releases this caller's interest in `symbols`. */

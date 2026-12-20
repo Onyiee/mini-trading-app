@@ -3,10 +3,11 @@ import { Link } from "react-router";
 import { dayChange, type Stock } from "@sarwa/shared";
 import { formatPercent, formatPrice, formatSignedPrice } from "../../lib/format";
 import { useLivePrice } from "../live/FeedProvider";
+import { StarButton } from "../watchlist/StarButton";
 import { Sparkline } from "./Sparkline";
 
 /** Shared by the header and the rows so the columns line up. */
-export const COLUMNS = "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.6fr)_1fr_1.2fr_96px]";
+export const COLUMNS = "grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1.6fr)_1fr_1.2fr_96px_44px]";
 
 export function StockRow({ stock }: { stock: Stock }) {
   const price = useLivePrice(stock.symbol, stock.price);
@@ -15,7 +16,7 @@ export function StockRow({ stock }: { stock: Stock }) {
   const Arrow = up ? ArrowUp : ArrowDown;
 
   return (
-    <li className={`relative grid ${COLUMNS} items-center gap-x-4 px-4 py-3 sm:px-6`}>
+    <li className={`relative grid ${COLUMNS} items-center gap-x-4 pl-4 pr-2 py-3 sm:px-6`}>
       <div className="flex min-w-0 items-center gap-3">
         <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-elevated text-xs font-semibold">
           {stock.symbol.slice(0, 2)}
@@ -41,6 +42,9 @@ export function StockRow({ stock }: { stock: Stock }) {
       </div>
       <div className="hidden justify-self-end sm:block">
         <Sparkline values={[...stock.trend.slice(0, -1), price]} up={up} />
+      </div>
+      <div className="justify-self-end">
+        <StarButton symbol={stock.symbol} name={stock.name} />
       </div>
     </li>
   );

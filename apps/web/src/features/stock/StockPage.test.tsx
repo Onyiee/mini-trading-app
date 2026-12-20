@@ -109,7 +109,7 @@ describe("Stock detail screen", () => {
     const user = userEvent.setup();
     await openStock();
 
-    await user.click(screen.getByRole("link", { name: /markets/i }));
+    await user.click(within(screen.getByRole("main")).getByRole("link", { name: /markets/i }));
 
     expect(await screen.findByRole("heading", { name: "Markets" })).toBeInTheDocument();
   });

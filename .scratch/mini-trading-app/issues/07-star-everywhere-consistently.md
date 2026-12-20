@@ -4,10 +4,10 @@
 
 **Blocked by:** 04, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The detail page has a labelled Watch control that reflects and changes the same state as the list and the **Watchlist**
-- [ ] A change made in one place is visible in the others immediately, without a reload
-- [ ] A change made in one tab appears in other open tabs of the same **Client**
-- [ ] Starring and un-starring each show a brief confirmation; un-starring offers Undo that restores the **Stock**
-- [ ] Integration tests cover consistency across all three screens, cross-tab sync, and undo
+- [x] The detail page has a labelled Watch control that reflects and changes the same state as the list and the **Watchlist**
+- [x] A change made in one place is visible in the others immediately, without a reload
+- [x] A change made in one tab appears in other open tabs of the same **Client**
+- [x] Starring and un-starring each show a brief confirmation; un-starring offers Undo that restores the **Stock**
+- [x] Integration tests cover consistency across all three screens, cross-tab sync, and undo

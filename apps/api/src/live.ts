@@ -1,14 +1,19 @@
 import type { Server } from "socket.io";
-import { SubscribeSchema, type ClientToServerEvents, type ServerToClientEvents } from "@sarwa/shared";
+import { ClientIdSchema, SubscribeSchema, type ClientToServerEvents, type ServerToClientEvents } from "@sarwa/shared";
 import type { Market } from "./market";
 
 export const room = (symbol: string) => `stock:${symbol}`;
+export const clientRoom = (clientId: string) => `client:${clientId}`;
 
 type Io = Server<ClientToServerEvents, ServerToClientEvents>;
 
 /** Clients subscribe per symbol; only subscribers receive that symbol's ticks. */
 export function registerLiveHandlers(io: Io, market: Market) {
   io.on("connection", (socket) => {
+    // Connections that identify themselves also receive their own watchlist changes.
+    const clientId = ClientIdSchema.safeParse(socket.handshake.auth?.clientId);
+    if (clientId.success) socket.join(clientRoom(clientId.data));
+
     socket.on("subscribe", (payload, ack) => {
       const parsed = SubscribeSchema.safeParse(payload);
       if (!parsed.success) {

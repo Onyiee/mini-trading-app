@@ -3,8 +3,9 @@ import type { AddressInfo } from "node:net";
 import { Server } from "socket.io";
 import type { ClientToServerEvents, ServerToClientEvents } from "@sarwa/shared";
 import { createApp } from "./app";
-import { registerLiveHandlers, room } from "./live";
+import { clientRoom, registerLiveHandlers, room } from "./live";
 import { createMarket, type MarketOptions } from "./market";
+import { createWatchlists } from "./watchlists";
 
 export interface ServerOptions extends MarketOptions {
   port?: number;
@@ -14,7 +15,14 @@ export interface ServerOptions extends MarketOptions {
 
 export async function startServer({ port = 0, tickMs = 1000, ...marketOptions }: ServerOptions = {}) {
   const market = createMarket(marketOptions);
-  const http = createServer(createApp(market));
+  const watchlists = createWatchlists();
+  const http = createServer(
+    createApp({
+      market,
+      watchlists,
+      notify: (clientId, watchlist) => io.to(clientRoom(clientId)).emit("watchlist:changed", watchlist),
+    }),
+  );
   const io = new Server<ClientToServerEvents, ServerToClientEvents>(http);
   registerLiveHandlers(io, market);
 

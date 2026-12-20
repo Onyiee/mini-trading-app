@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Search, X } from "lucide-react";
 import type { Stock } from "@sarwa/shared";
 import { useFeed, useLiveSymbols } from "../live/FeedProvider";
-import { COLUMNS, StockRow } from "./StockRow";
+import { StockList } from "./StockList";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -71,19 +71,7 @@ export function StockTable({ stocks }: { stocks: Stock[] }) {
       </div>
 
       {visible.length > 0 ? (
-        <div className="border-t border-hairline">
-          <div aria-hidden="true" className={`hidden ${COLUMNS} gap-x-4 px-6 py-2 text-xs font-medium text-muted-strong sm:grid`}>
-            <span>Name</span>
-            <span className="text-right">Price</span>
-            <span className="text-right">Day change</span>
-            <span className="text-right">Today</span>
-          </div>
-          <ul className="divide-y divide-hairline border-t border-hairline">
-            {visible.map((stock) => (
-              <StockRow key={stock.symbol} stock={stock} />
-            ))}
-          </ul>
-        </div>
+        <StockList stocks={visible} />
       ) : (
         <div role="status" className="flex flex-col items-center gap-3 border-t border-hairline px-4 py-12 text-center">
           <p className="text-muted-strong">No stocks match {query ? <>“{query}”</> : "this filter"}.</p>

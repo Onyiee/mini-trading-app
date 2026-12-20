@@ -1,17 +1,28 @@
 import express from "express";
 import {
+  CLIENT_ID_HEADER,
+  ClientIdSchema,
   HistorySchema,
   PeriodSchema,
   StockDetailSchema,
   StocksResponseSchema,
   SymbolSchema,
+  type Watchlist,
 } from "@sarwa/shared";
 import { buildHistory, generateSeries } from "./history";
 import type { Market } from "./market";
+import type { Watchlists } from "./watchlists";
 
 const TREND_POINTS = 24;
 
-export function createApp(market: Market) {
+interface Deps {
+  market: Market;
+  watchlists: Watchlists;
+  /** Called after a client's watchlist changes, so its other tabs can update. */
+  notify: (clientId: string, watchlist: Watchlist) => void;
+}
+
+export function createApp({ market, watchlists, notify }: Deps) {
   const app = express();
   app.disable("x-powered-by");
 
@@ -55,6 +66,29 @@ export function createApp(market: Market) {
     const { symbol, previousClose, price } = quote;
     res.json(HistorySchema.parse(buildHistory({ symbol, period: period.data, previousClose, price, now: market.now() })));
   });
+
+  // The client id is the only credential, so it is checked before anything else and never echoed back.
+  app.use("/api/watchlist", (req, res, next) => {
+    const clientId = ClientIdSchema.safeParse(req.get(CLIENT_ID_HEADER));
+    if (!clientId.success) return void res.status(401).json({ error: "Unauthorized" });
+    res.locals.clientId = clientId.data;
+    next();
+  });
+
+  app.get("/api/watchlist", (_req, res) => {
+    res.json({ symbols: watchlists.get(res.locals.clientId) });
+  });
+
+  const changeWatchlist = (change: Watchlists["add"]): express.RequestHandler => (req, res) => {
+    const quote = findStock(req.params.symbol as string);
+    if (!quote) return void res.status(404).json({ error: "Stock not found" });
+
+    const watchlist = { symbols: change(res.locals.clientId, quote.symbol) };
+    notify(res.locals.clientId, watchlist);
+    res.json(watchlist);
+  };
+  app.put("/api/watchlist/:symbol", changeWatchlist(watchlists.add));
+  app.delete("/api/watchlist/:symbol", changeWatchlist(watchlists.remove));
 
   return app;
 }

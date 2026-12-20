@@ -3,8 +3,8 @@ import { createApi, type Api } from "./client";
 
 const ApiContext = createContext<Api | null>(null);
 
-export function ApiProvider({ baseUrl, children }: { baseUrl: string; children: ReactNode }) {
-  const api = useMemo(() => createApi(baseUrl), [baseUrl]);
+export function ApiProvider({ baseUrl, clientId, children }: { baseUrl: string; clientId: string; children: ReactNode }) {
+  const api = useMemo(() => createApi(baseUrl, clientId), [baseUrl, clientId]);
   return <ApiContext value={api}>{children}</ApiContext>;
 }
 

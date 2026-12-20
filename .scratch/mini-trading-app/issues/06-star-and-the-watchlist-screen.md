@@ -4,12 +4,12 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Starring and un-starring from the list takes effect immediately on screen and is confirmed by the server; a failed request rolls the screen back
-- [ ] The Watchlist screen shows only starred stocks, with live prices, and a helpful empty state with a way back to the markets
-- [ ] The navigation shows how many stocks are on the **Watchlist**
-- [ ] A **Client** is created automatically as an anonymous identifier kept in the browser; the **Watchlist** is still there after a reload
-- [ ] Two **Clients** never see each other's **Watchlist**
-- [ ] An ADR records the single, anonymous-**Client** **Watchlist** and its trade-offs
-- [ ] Integration tests cover read, add, remove, isolation between **Clients**, persistence across reload, and the empty state
+- [x] Starring and un-starring from the list takes effect immediately on screen and is confirmed by the server; a failed request rolls the screen back
+- [x] The Watchlist screen shows only starred stocks, with live prices, and a helpful empty state with a way back to the markets
+- [x] The navigation shows how many stocks are on the **Watchlist**
+- [x] A **Client** is created automatically as an anonymous identifier kept in the browser; the **Watchlist** is still there after a reload
+- [x] Two **Clients** never see each other's **Watchlist**
+- [x] An ADR records the single, anonymous-**Client** **Watchlist** and its trade-offs
+- [x] Integration tests cover read, add, remove, isolation between **Clients**, persistence across reload, and the empty state

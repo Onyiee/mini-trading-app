@@ -7,6 +7,7 @@ import { NotFoundError } from "../../api/client";
 import { useApi } from "../../api/ApiProvider";
 import { formatMarketCap, formatPercent, formatPrice, formatSignedPrice, formatVolume } from "../../lib/format";
 import { useLivePrice, useLiveSymbols } from "../live/FeedProvider";
+import { WatchButton } from "../watchlist/StarButton";
 import { NotFoundPage } from "./NotFoundPage";
 import { PeriodTabs } from "./PeriodTabs";
 import { buildSeries } from "./series";
@@ -78,6 +79,9 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
         <h1 className="text-xl font-semibold">
           {stock.name} <span className="font-num text-base font-medium text-muted-strong">{stock.symbol}</span>
         </h1>
+        <div className="ml-auto">
+          <WatchButton symbol={stock.symbol} name={stock.name} />
+        </div>
       </header>
 
       <p data-testid="price" className="mt-4 font-num text-4xl font-bold tracking-tight tabular-nums">

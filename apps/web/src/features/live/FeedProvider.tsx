@@ -4,8 +4,8 @@ import { createFeed, type Feed } from "./feed";
 
 const FeedContext = createContext<Feed | null>(null);
 
-export function FeedProvider({ socketUrl, children }: { socketUrl?: string; children: ReactNode }) {
-  const [feed] = useState(() => createFeed(socketUrl));
+export function FeedProvider({ socketUrl, clientId, children }: { socketUrl?: string; clientId?: string; children: ReactNode }) {
+  const [feed] = useState(() => createFeed(socketUrl, clientId));
   useEffect(() => {
     feed.connect();
     return () => feed.disconnect();
