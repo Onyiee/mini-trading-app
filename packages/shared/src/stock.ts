@@ -6,8 +6,16 @@ export const StockSchema = z.object({
   symbol: SymbolSchema,
   name: z.string().min(1).max(80),
   price: z.number().positive(),
+  previousClose: z.number().positive(),
+  /** Today's price path, oldest first; the last point is the current price. */
+  trend: z.array(z.number().positive()).min(2).max(60),
 });
 export type Stock = z.infer<typeof StockSchema>;
 
 export const StocksResponseSchema = z.object({ stocks: z.array(StockSchema) });
 export type StocksResponse = z.infer<typeof StocksResponseSchema>;
+
+export function dayChange(price: number, previousClose: number) {
+  const amount = price - previousClose;
+  return { amount, percent: (amount / previousClose) * 100 };
+}

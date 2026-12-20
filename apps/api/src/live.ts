@@ -1,0 +1,38 @@
+import type { Server } from "socket.io";
+import { SubscribeSchema, type ClientToServerEvents, type ServerToClientEvents } from "@sarwa/shared";
+import type { Market } from "./market";
+
+export const room = (symbol: string) => `stock:${symbol}`;
+
+type Io = Server<ClientToServerEvents, ServerToClientEvents>;
+
+/** Clients subscribe per symbol; only subscribers receive that symbol's ticks. */
+export function registerLiveHandlers(io: Io, market: Market) {
+  io.on("connection", (socket) => {
+    socket.on("subscribe", (payload, ack) => {
+      const parsed = SubscribeSchema.safeParse(payload);
+      if (!parsed.success) {
+        if (typeof ack === "function") ack({ ok: false, error: "Invalid subscribe request" });
+        return;
+      }
+
+      const quotes = [];
+      const rejected = [];
+      for (const symbol of new Set(parsed.data.symbols)) {
+        const quote = market.quote(symbol);
+        if (!quote) {
+          rejected.push(symbol);
+          continue;
+        }
+        socket.join(room(symbol));
+        quotes.push({ symbol, price: quote.price, at: market.now() });
+      }
+      if (typeof ack === "function") ack({ ok: true, quotes, rejected });
+    });
+
+    socket.on("unsubscribe", (payload) => {
+      const parsed = SubscribeSchema.safeParse(payload);
+      if (parsed.success) for (const symbol of parsed.data.symbols) socket.leave(room(symbol));
+    });
+  });
+}

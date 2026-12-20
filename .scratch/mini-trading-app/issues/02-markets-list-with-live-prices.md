@@ -4,10 +4,10 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The list shows each stock's name, symbol and price on first load
-- [ ] Prices change on screen without any user action, driven by **Ticks** over the live connection
-- [ ] A client receives **Ticks** only for stocks it subscribed to; an unknown symbol is rejected without affecting valid subscriptions
-- [ ] With the random source and clock injected, a test can predict the exact sequence of prices
-- [ ] Integration tests cover the catalogue, subscription and **Ticks** at the API boundary, and the live list at the UI route level
+- [x] The list shows each stock's name, symbol and price on first load
+- [x] Prices change on screen without any user action, driven by **Ticks** over the live connection
+- [x] A client receives **Ticks** only for stocks it subscribed to; an unknown symbol is rejected without affecting valid subscriptions
+- [x] With the random source and clock injected, a test can predict the exact sequence of prices
+- [x] Integration tests cover the catalogue, subscription and **Ticks** at the API boundary, and the live list at the UI route level

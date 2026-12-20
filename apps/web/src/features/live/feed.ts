@@ -1,0 +1,63 @@
+import { io, type Socket } from "socket.io-client";
+import { createStore } from "zustand/vanilla";
+import type { ClientToServerEvents, ServerToClientEvents } from "@sarwa/shared";
+
+interface PriceState {
+  /** Latest live price per symbol; absent until the first tick or subscribe ack. */
+  prices: Record<string, number>;
+  setPrice: (symbol: string, price: number) => void;
+}
+
+type FeedSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
+
+/** One socket and one price store per app. Screens subscribe by symbol, reference-counted. */
+export function createFeed(url?: string) {
+  const store = createStore<PriceState>()((set) => ({
+    prices: {},
+    setPrice: (symbol, price) => set((s) => ({ prices: { ...s.prices, [symbol]: price } })),
+  }));
+  const socket: FeedSocket = io(url, { autoConnect: false });
+  const refs = new Map<string, number>();
+
+  function subscribe(symbols: string[]) {
+    if (!symbols.length || !socket.connected) return;
+    socket.emit("subscribe", { symbols }, (res) => {
+      if (res.ok) for (const q of res.quotes) store.getState().setPrice(q.symbol, q.price);
+    });
+  }
+
+  socket.on("tick", (t) => store.getState().setPrice(t.symbol, t.price));
+  // Re-subscribe after any (re)connect: the server forgets rooms when a socket drops.
+  socket.on("connect", () => subscribe([...refs.keys()]));
+
+  return {
+    store,
+    connect: () => void socket.connect(),
+    disconnect: () => void socket.disconnect(),
+    /** Returns a function that releases this caller's interest in `symbols`. */
+    watch(symbols: string[]) {
+      const added: string[] = [];
+      for (const symbol of symbols) {
+        const count = (refs.get(symbol) ?? 0) + 1;
+        refs.set(symbol, count);
+        if (count === 1) added.push(symbol);
+      }
+      subscribe(added);
+
+      return () => {
+        const removed: string[] = [];
+        for (const symbol of symbols) {
+          const count = (refs.get(symbol) ?? 1) - 1;
+          if (count > 0) {
+            refs.set(symbol, count);
+          } else {
+            refs.delete(symbol);
+            removed.push(symbol);
+          }
+        }
+        if (removed.length && socket.connected) socket.emit("unsubscribe", { symbols: removed });
+      };
+    },
+  };
+}
+export type Feed = ReturnType<typeof createFeed>;

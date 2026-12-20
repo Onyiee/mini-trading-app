@@ -4,10 +4,10 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] **Day change** is shown as an amount and percentage against the previous close, with an arrow and accessible text as well as colour
-- [ ] Each row has a trend line consistent with the day's direction
-- [ ] Searching by name or symbol narrows the list; filtering to gainers or losers does too, and both update as live prices cross zero without rows jumping unexpectedly mid-read
-- [ ] A search with no matches shows a clear message
-- [ ] Integration tests cover search, each filter, and the empty state
+- [x] **Day change** is shown as an amount and percentage against the previous close, with an arrow and accessible text as well as colour
+- [x] Each row has a trend line consistent with the day's direction
+- [x] Searching by name or symbol narrows the list; filtering to gainers or losers does too, and both update as live prices cross zero without rows jumping unexpectedly mid-read
+- [x] A search with no matches shows a clear message
+- [x] Integration tests cover search, each filter, and the empty state

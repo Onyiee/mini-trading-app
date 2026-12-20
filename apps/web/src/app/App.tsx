@@ -14,6 +14,9 @@ export function App() {
           <Route path="/" element={<MarketsPage />} />
         </Routes>
       </main>
+      <footer className="mx-auto max-w-5xl px-4 pb-10 text-xs text-muted-strong">
+        Prices are simulated for demonstration. This is not real market data and not investment advice.
+      </footer>
     </div>
   );
 }
