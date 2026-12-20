@@ -80,10 +80,9 @@ packages/shared  Zod schemas and types for every request, response and event
 The work was done with Claude Code over two days (19–20 December 2026), in this order. The commit history follows it.
 
 1. **Set-up first, code later.** Before any application code the repository got its rules: [DESIGN.md](DESIGN.md) (the Binance-style design system supplied with the brief) as the single source of truth for visuals, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) telling every agent to follow it, and `PRODUCT.md` (retail investors, web, tracking only) written through the Impeccable `init` interview. The skill packs described below were installed and committed in separate commits, and the stack was pinned in `PRODUCT.md`.
-2. **A throwaway prototype, then a reset.** A first prototype was built to see the screens and critiqued against DESIGN.md. It was then deleted on purpose: the spec says nothing from it carries over, so the real build was not shaped by a rushed first pass.
-3. **Grilling the brief.** The brief was put through an interview (`/grill-with-docs`) that questioned each decision and recorded the answers. It produced the glossary ([GLOSSARY.md](GLOSSARY.md)), the scope decisions, and the three ADRs. Examples: is this a trading app (no), what does a watchlist belong to without sign-in (an anonymous client), what does "live" mean with no data provider (a seeded simulation).
-4. **Spec, seams, tickets.** The agreed decisions became a spec with 52 user stories and an explicit testing plan: two test seams (the API boundary, and the UI at route level) plus a few browser journeys. The spec was cut into 12 vertical slices, each demonstrable on its own, with the tickets it depends on listed.
-5. **Implementation, ticket by ticket.** Tickets were built in dependency order, test-first at the agreed seams, with type-checking after each change, single test files while working, and the full suite at the end of a slice. Each commit names the tickets it closes.
+2. **Grilling the brief.** The brief was put through an interview (`/grill-with-docs`) that questioned each decision and recorded the answers. It produced the glossary ([GLOSSARY.md](GLOSSARY.md)), the scope decisions, and the three ADRs. Examples: is this a trading app (no), what does a watchlist belong to without sign-in (an anonymous client), what does "live" mean with no data provider (a seeded simulation).
+3. **Spec, seams, tickets.** The agreed decisions became a spec with 52 user stories and an explicit testing plan: two test seams (the API boundary, and the UI at route level) plus a few browser journeys. The spec was cut into 12 vertical slices, each demonstrable on its own, with the tickets it depends on listed.
+4. **Implementation, ticket by ticket.** Tickets were built in dependency order, test-first at the agreed seams, with type-checking after each change, single test files while working, and the full suite at the end of a slice. Each commit names the tickets it closes.
 
    | Tickets | What landed |
    | --- | --- |
@@ -95,14 +94,14 @@ The work was done with Claude Code over two days (19–20 December 2026), in thi
    | 10–11 | Accessibility scan; purposeful motion |
    | 12 | Worst-case data, layout shift, README, whole-branch review |
 
-6. **Improvement passes after the features worked.** These found real problems, and each is a commit:
+5. **Improvement passes after the features worked.** These found real problems, and each is a commit:
    - *Worst-case data* (`/break-ui`): a micro-cap stock showed a market cap of "$0B", the chart's price axis was clipped, the `5Y` tab was cut off at 320px, and a list of more than 50 stocks made the whole live subscription invalid because the server accepts 50 symbols per request. All fixed; the fixtures stay in `apps/api/src/dev/` as a regression check.
    - *Layout shift*: the footer jumped when content loaded and the connection notice pushed content down. Both fixed and now guarded by a test that measures shift on a slowed API.
    - *Accessibility*: the axe scan caught red price text at 4.48:1 on cards, just under the AA minimum. That led to one new design token, flagged in DESIGN.md rather than hidden.
    - *A tried-and-reverted optimisation*: batching ticks with `requestAnimationFrame` made long tasks worse (245 ms against 64 ms with 400 rows), so it was reverted and the real fix, virtualisation, is listed under known limitations instead.
    - *Two review rounds.* A whole-branch review by two parallel agents, one checking the code against the documented standards and one against the spec, found among other things that socket payloads were trusted on the client, that one person could multiply their rate limit by opening more sockets, and that the toggle said "Watch" where the glossary says "Star". Those were fixed, along with type and spacing values off DESIGN.md's scale, a focus ring weaker than specified, duplicated style code, and a real bug: the 1D chart stamped live ticks with the device's clock, so a wrong clock hid them. Ticks now carry the server's time, with a test.
    - *Found by looking*: on a 320px phone the "prices paused" notice covered the back link so it could not be tapped while offline. It moved to the bottom on phones, lets taps through, keeps toasts above it, and keyboard focus now scrolls clear of it. Each of these has a test that fails without the fix.
-7. **Verification from scratch.** The final state was cloned into a clean directory and checked there with `npm ci`, lint, type-check, the unit and integration tests, a production build and the browser tests, so nothing depended on files that only exist on one machine.
+6. **Verification from scratch.** The final state was cloned into a clean directory and checked there with `npm ci`, lint, type-check, the unit and integration tests, a production build and the browser tests, so nothing depended on files that only exist on one machine.
 
 ## Technical decisions
 
