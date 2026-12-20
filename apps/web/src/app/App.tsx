@@ -1,4 +1,4 @@
-import { Link, NavLink, Route, Routes } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "sonner";
 import { useStore } from "zustand";
 import { useFeed } from "../features/live/FeedProvider";
@@ -49,6 +49,7 @@ function ConnectionNotice({ lost }: { lost: boolean }) {
 export function App() {
   const feed = useFeed();
   const status = useStore(feed.store, (s) => s.status);
+  const { pathname } = useLocation();
   return (
     <div data-testid="app" data-feed={status} className="min-h-dvh">
       <ConnectionNotice lost={status === "lost"} />
@@ -60,7 +61,7 @@ export function App() {
           <Nav />
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main key={pathname} className="route-in mx-auto max-w-5xl px-4 py-8">
         <Routes>
           <Route path="/" element={<MarketsPage />} />
           <Route path="/stocks/:symbol" element={<StockPage />} />

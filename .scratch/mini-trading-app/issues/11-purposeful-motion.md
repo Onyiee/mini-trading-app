@@ -4,10 +4,10 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Each of the five animations exists, uses composite-only properties where possible, and has a stated purpose
-- [ ] Triggering any of them again mid-animation, or leaving mid-animation, never jumps, restarts oddly or ignores input
-- [ ] No animation runs under reduced motion, and no information depends on one
-- [ ] Rapid live **Ticks** do not cause layout shift or dropped frames
-- [ ] The motion is reviewed against the animation skills' criteria and any findings are fixed
+- [x] Each of the five animations exists, uses composite-only properties where possible, and has a stated purpose
+- [x] Triggering any of them again mid-animation, or leaving mid-animation, never jumps, restarts oddly or ignores input
+- [x] No animation runs under reduced motion, and no information depends on one
+- [x] Rapid live **Ticks** do not cause layout shift or dropped frames
+- [x] The motion is reviewed against the animation skills' criteria and any findings are fixed

@@ -11,9 +11,9 @@ export function StarButton({ symbol, name }: { symbol: string; name: string }) {
       aria-pressed={starred}
       disabled={!ready}
       onClick={toggle}
-      className="relative z-10 grid size-9 place-items-center rounded-md text-muted-strong hover:text-body disabled:opacity-40 pointer-coarse:size-11"
+      className="relative z-10 grid size-9 place-items-center rounded-md text-muted-strong transition-transform duration-150 ease-out hover:text-body active:scale-90 disabled:opacity-40 pointer-coarse:size-11"
     >
-      <Star aria-hidden="true" className={`size-5 ${starred ? "fill-body text-body" : ""}`} />
+      <Star aria-hidden="true" className={`size-5 transition-colors duration-200 ${starred ? "fill-body text-body" : "fill-transparent"}`} />
     </button>
   );
 }
@@ -26,11 +26,11 @@ export function WatchButton({ symbol, name }: { symbol: string; name: string }) 
       type="button"
       disabled={!ready}
       onClick={toggle}
-      className={`inline-flex h-10 items-center gap-2 rounded-md px-4 text-sm font-semibold disabled:opacity-40 pointer-coarse:h-11 ${
+      className={`inline-flex h-10 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-transform duration-150 ease-out active:scale-95 disabled:opacity-40 pointer-coarse:h-11 ${
         starred ? "bg-elevated text-body" : "border border-hairline text-body hover:bg-elevated"
       }`}
     >
-      <Star aria-hidden="true" className={`size-4 ${starred ? "fill-body" : ""}`} />
+      <Star aria-hidden="true" className={`size-4 transition-colors duration-200 ${starred ? "fill-body" : "fill-transparent"}`} />
       {starred ? "Watching" : "Watch"}
     </button>
   );

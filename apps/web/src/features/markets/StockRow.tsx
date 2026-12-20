@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { dayChange, type Stock } from "@sarwa/shared";
 import { formatPercent, formatPrice, formatSignedPrice } from "../../lib/format";
 import { useLivePrice } from "../live/FeedProvider";
+import { TickFlash } from "../live/TickFlash";
 import { StarButton } from "../watchlist/StarButton";
 import { Sparkline } from "./Sparkline";
 
@@ -32,8 +33,10 @@ export function StockRow({ stock }: { stock: Stock }) {
         </div>
       </div>
       <div className="flex flex-col items-end gap-0.5 sm:contents">
-        <span className="font-num text-base font-medium tabular-nums sm:text-right">{formatPrice(price)}</span>
-        <span className={`flex items-center gap-1 font-num sm:justify-end text-sm font-medium tabular-nums ${up ? "text-up" : "text-down"}`}>
+        <span className="font-num text-base font-medium tabular-nums sm:text-right">
+          <TickFlash value={price}>{formatPrice(price)}</TickFlash>
+        </span>
+        <span className={`flex items-center gap-1 font-num sm:justify-end text-sm font-medium tabular-nums ${up ? "text-up" : "text-down-text"}`}>
           <Arrow aria-hidden="true" className="size-3.5" />
           <span className="sr-only">{up ? "Up" : "Down"} </span>
           <span className="hidden sm:inline">{formatSignedPrice(amount)} </span>

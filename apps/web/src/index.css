@@ -17,6 +17,7 @@
   --color-on-primary: #181a20;
   --color-up: #0ecb81;
   --color-down: #f6465d;
+  --color-down-text: #f8566b; /* small text on cards: --color-down is 4.48:1 there, under WCAG AA */
   --color-info: #3b82f6;
 
   --radius-sm: 4px;
@@ -39,5 +40,44 @@
   :focus-visible {
     outline: 2px solid var(--color-info);
     outline-offset: 2px;
+  }
+}
+
+/* Motion is only ever a hint about what changed; nothing waits on it, and each piece restarts cleanly if triggered again. */
+@keyframes tick-up {
+  from {
+    color: var(--color-up);
+  }
+}
+@keyframes tick-down {
+  from {
+    color: var(--color-down-text);
+  }
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@layer utilities {
+  [data-tick="up"] {
+    animation: tick-up 700ms ease-out;
+  }
+  [data-tick="down"] {
+    animation: tick-down 700ms ease-out;
+  }
+  .route-in {
+    animation: route-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

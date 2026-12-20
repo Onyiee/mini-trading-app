@@ -1,7 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { toast } from "sonner";
-import { afterEach } from "vitest";
+import { createElement } from "react";
+import { afterEach, vi } from "vitest";
+
+// NumberFlow is a custom element that jsdom cannot run; its rolling digits are checked in a real browser.
+vi.mock("@number-flow/react", () => ({
+  default: ({ value, locales, format }: { value: number; locales?: string; format?: Intl.NumberFormatOptions }) =>
+    createElement("span", null, new Intl.NumberFormat(locales, format).format(value)),
+}));
 
 afterEach(() => {
   cleanup();

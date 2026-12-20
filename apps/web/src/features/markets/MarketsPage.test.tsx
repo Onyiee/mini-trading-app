@@ -21,6 +21,27 @@ async function renderMarkets() {
 }
 
 describe("Markets screen", () => {
+  it("flashes a price in the direction it moved, and again when it moves again", async () => {
+    await renderMarkets();
+    const seen: string[] = [];
+
+    for (let i = 0; i < 6 && seen.length < 2; i++) {
+      const before = server.market.quote("AAPL")!.price;
+      server.tick();
+      const after = server.market.quote("AAPL")!.price;
+      if (after === before) continue;
+      const flash = await waitFor(() => {
+        const el = within(row("Apple Inc.")).getByText(formatPrice(after));
+        expect(el).toHaveAttribute("data-tick");
+        return el;
+      });
+      expect(flash.getAttribute("data-tick")).toBe(after > before ? "up" : "down");
+      seen.push(flash.getAttribute("data-tick")!);
+    }
+
+    expect(seen.length).toBeGreaterThanOrEqual(2);
+  });
+
   it("lists about twenty stocks with name, symbol and price", async () => {
     await renderMarkets();
 

@@ -1,3 +1,4 @@
+import NumberFlow from "@number-flow/react";
 import { lazy, Suspense, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowUp } from "lucide-react";
@@ -87,9 +88,13 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
       </header>
 
       <p data-testid="price" className="mt-4 font-num text-4xl font-bold tracking-tight tabular-nums">
-        {formatPrice(price)}
+        {/* The rolling digits are not exposed to assistive technology, so the value is also given as plain text. */}
+        <span className="sr-only">{formatPrice(price)}</span>
+        <span aria-hidden="true">
+          <NumberFlow value={price} locales="en-US" format={{ style: "currency", currency: "USD" }} />
+        </span>
       </p>
-      <p data-testid="period-change" className={`mt-1 flex items-center gap-1.5 font-num text-base font-medium tabular-nums ${up ? "text-up" : "text-down"}`}>
+      <p data-testid="period-change" className={`mt-1 flex items-center gap-1.5 font-num text-base font-medium tabular-nums ${up ? "text-up" : "text-down-text"}`}>
         <Arrow aria-hidden="true" className="size-4" />
         <span className="sr-only">{up ? "Up" : "Down"} </span>
         {formatSignedPrice(amount)} ({formatPercent(percent)})
@@ -98,7 +103,7 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
 
       <section aria-label="Price history" className="mt-6 rounded-xl bg-card p-4 sm:p-6">
         <PeriodTabs value={period} onChange={setPeriod} />
-        <div role="img" aria-label={summary} className={`mt-4 h-56 sm:h-80 ${history.isPlaceholderData ? "opacity-60" : ""}`}>
+        <div role="img" aria-label={summary} className={`mt-4 h-56 sm:h-80 transition-opacity duration-200 ${history.isPlaceholderData ? "opacity-50" : ""}`}>
           {series && (
             <ChartBoundary>
               <Suspense fallback={null}>
