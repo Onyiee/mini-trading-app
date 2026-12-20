@@ -47,7 +47,7 @@ export async function startServer({
     // WebSockets ignore CORS, so the origin is checked here. Non-browser clients send none.
     allowRequest: (req, allow) => allow(null, !req.headers.origin || webOrigins.includes(req.headers.origin)),
   });
-  registerLiveHandlers(io, market, () => createLimiter(limits.events));
+  registerLiveHandlers(io, market, createLimiter(limits.events));
 
   let ticks = 0;
   const tick = () => {

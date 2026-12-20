@@ -1,6 +1,6 @@
 import { io, type Socket } from "socket.io-client";
 import { createStore } from "zustand/vanilla";
-import type { ClientToServerEvents, ServerToClientEvents, Watchlist } from "@sarwa/shared";
+import { TickSchema, WatchlistSchema, type ClientToServerEvents, type ServerToClientEvents, type Watchlist } from "@sarwa/shared";
 
 type Status = "connecting" | "live" | "lost";
 
@@ -36,12 +36,17 @@ export function createFeed(url?: string, clientId?: string) {
     if (!socket.connected) return;
     for (const batch of batches(symbols)) {
       socket.emit("subscribe", { symbols: batch }, (res) => {
-        if (res.ok) for (const q of res.quotes) store.getState().setPrice(q.symbol, q.price);
+        if (res.ok) for (const q of res.quotes) applyTick(q);
       });
     }
   }
 
-  socket.on("tick", (t) => store.getState().setPrice(t.symbol, t.price));
+  // Anything arriving over the socket is checked against the shared contract before it reaches the UI.
+  function applyTick(raw: unknown) {
+    const tick = TickSchema.safeParse(raw);
+    if (tick.success) store.getState().setPrice(tick.data.symbol, tick.data.price);
+  }
+  socket.on("tick", applyTick);
   // Re-subscribe after any (re)connect: the server forgets rooms when a socket drops.
   socket.on("connect", () => {
     store.setState({ status: "live" });
@@ -56,8 +61,12 @@ export function createFeed(url?: string, clientId?: string) {
     store,
     /** Calls `listener` when the watchlist changes in any of this person's tabs. */
     onWatchlistChanged(listener: (watchlist: Watchlist) => void) {
-      socket.on("watchlist:changed", listener);
-      return () => void socket.off("watchlist:changed", listener);
+      const checked = (raw: unknown) => {
+        const watchlist = WatchlistSchema.safeParse(raw);
+        if (watchlist.success) listener(watchlist.data);
+      };
+      socket.on("watchlist:changed", checked);
+      return () => void socket.off("watchlist:changed", checked);
     },
     connect: () => void socket.connect(),
     disconnect: () => void socket.disconnect(),

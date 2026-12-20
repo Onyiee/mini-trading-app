@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowUp } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { dayChange, type Period, type StockDetail as Detail } from "@sarwa/shared";
+import { priceChange, type Period, type StockDetail as Detail } from "@sarwa/shared";
 import { NotFoundError } from "../../api/client";
 import { useApi } from "../../api/ApiProvider";
 import { formatMarketCap, formatPercent, formatPrice, formatSignedPrice, formatVolume } from "../../lib/format";
@@ -65,7 +65,7 @@ function StockDetail({ symbol, stock }: { symbol: string; stock: Detail }) {
   const shown = history.data;
   const series = shown ? buildSeries(shown.points, price, shown.period, trail) : undefined;
   const base = series ? series[0]!.price : stock.previousClose;
-  const { amount, percent } = dayChange(price, base);
+  const { amount, percent } = priceChange(price, base);
   const up = amount >= 0;
   const Arrow = up ? ArrowUp : ArrowDown;
   const summary = series

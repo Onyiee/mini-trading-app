@@ -15,10 +15,14 @@ export type Stock = z.infer<typeof StockSchema>;
 export const StocksResponseSchema = z.object({ stocks: z.array(StockSchema) });
 export type StocksResponse = z.infer<typeof StocksResponseSchema>;
 
-export function dayChange(price: number, previousClose: number) {
-  const amount = price - previousClose;
-  return { amount, percent: (amount / previousClose) * 100 };
+/** The move from `base` to `price`, in amount and percent. */
+export function priceChange(price: number, base: number) {
+  const amount = price - base;
+  return { amount, percent: (amount / base) * 100 };
 }
+
+/** Day change: the move since the previous close (a Period's change uses `priceChange` from its own start). */
+export const dayChange = (price: number, previousClose: number) => priceChange(price, previousClose);
 
 export const StockDetailSchema = StockSchema.omit({ trend: true }).extend({
   sector: z.string(),

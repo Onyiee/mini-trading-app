@@ -33,7 +33,7 @@ export function WatchlistPage() {
             <StockList stocks={starred} />
           ) : (
             <div role="status" className="flex flex-col items-center gap-4 px-4 py-16 text-center">
-              <p className="text-muted-strong">Your watchlist is empty. Star a stock to follow it here.</p>
+              <p className="text-muted-strong">Your watchlist is empty. Star a stock to add it here.</p>
               <Link to="/" className="inline-flex h-10 items-center rounded-md bg-primary px-6 text-sm font-semibold text-on-primary pointer-coarse:h-11">
                 Browse markets
               </Link>

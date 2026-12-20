@@ -177,6 +177,20 @@ describe("rate limits", () => {
     expect((await put(id(), "AAPL")).status).toBe(200);
   });
 
+  it("share one live-event quota across all of a client's connections", async () => {
+    const { url } = await boot({ rateLimits: { events: { max: 3, windowMs: window } } });
+    const clientId = id();
+    const [one, two] = [io(url, { reconnection: false, auth: { clientId } }), io(url, { reconnection: false, auth: { clientId } })];
+    await Promise.all([settle(one), settle(two)]);
+
+    const acks = [];
+    for (const socket of [one, two, one, two]) acks.push(await socket.timeout(2000).emitWithAck("subscribe", { symbols: ["AAPL"] }));
+    one.close();
+    two.close();
+
+    expect(acks.map((a) => a.ok)).toEqual([true, true, true, false]);
+  });
+
   it("limit live events per connection", async () => {
     const { url } = await boot({ rateLimits: { events: { max: 3, windowMs: window } } });
     const socket = connect(url);

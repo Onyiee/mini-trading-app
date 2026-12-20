@@ -38,7 +38,7 @@ export default function PriceChart({ points, period, up }: { points: Point[]; pe
           tickFormatter={(t: number) => format.format(t)}
           axisLine={false}
           tickLine={false}
-          tick={{ fill: "var(--color-muted-strong)", fontSize: 12 }}
+          tick={{ fill: "var(--color-muted-strong)", fontSize: 12, fontFamily: "var(--font-num)" }}
           minTickGap={32}
           tickMargin={14}
         />
@@ -50,7 +50,7 @@ export default function PriceChart({ points, period, up }: { points: Point[]; pe
           tickFormatter={formatPrice}
           axisLine={false}
           tickLine={false}
-          tick={{ fill: "var(--color-muted-strong)", fontSize: 12 }}
+          tick={{ fill: "var(--color-muted-strong)", fontSize: 12, fontFamily: "var(--font-num)" }}
         />
         <Tooltip content={<ChartTooltip />} cursor={{ stroke: "var(--color-muted)", strokeDasharray: "3 3" }} isAnimationActive={false} />
         <Line

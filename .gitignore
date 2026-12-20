@@ -6,3 +6,4 @@ test-results/
 *.local
 .reticle/*
 !.reticle/flows/
+.scratch/*.log
