@@ -62,3 +62,35 @@ test("on desktop the pill stays below the header, as before", async ({ page }) =
   expect(p.x + p.width / 2).toBeCloseTo(640, -1); // centred
   expect(overlaps(p, await box(page, "main a"))).toBe(false);
 });
+
+test.describe("content can scroll clear of the pill on a phone", () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+  test("the end of the page and a keyboard-focused row both end up above it", async ({ page }) => {
+    await loseFeed(page);
+    await page.goto("/");
+    const pill = page.getByRole("status").filter({ hasText: "Prices paused" });
+    await expect(pill).toBeVisible();
+    const pillTop = async () => (await pill.boundingBox())!.y;
+
+    // Tabbing scrolls each control in just far enough, which would leave the ones at the bottom edge under the pill.
+    await page.getByRole("button", { name: "Star Apple Inc." }).focus();
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => {
+        const r = document.activeElement!.getBoundingClientRect();
+        return { bottom: r.bottom, label: document.activeElement!.getAttribute("aria-label") ?? "" };
+      });
+      expect(focused.bottom, `${focused.label} is under the pill`).toBeLessThanOrEqual(await pillTop());
+    }
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    // Bottom of the footer's text, not of its padding.
+    const lastLine = await page.locator("footer").evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().bottom;
+    });
+    expect(lastLine).toBeLessThanOrEqual(await pillTop());
+  });
+});

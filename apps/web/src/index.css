@@ -92,3 +92,15 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* While the pill is up, anything the browser scrolls into view (focus, anchors) stops short of it. Padding, not margin, so nothing moves. */
+@media (max-width: 600px) {
+  :root:has([data-feed="lost"]) {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 601px) {
+  :root:has([data-feed="lost"]) {
+    scroll-padding-top: 8rem;
+  }
+}
