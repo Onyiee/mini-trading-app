@@ -22,15 +22,15 @@ describe("live connection", () => {
     renderApp(server, "/");
     await screen.findByText("Apple Inc.");
     await waitFor(() => expect(subscribed(server, "AAPL")).toBe(true));
-    expect(screen.queryByText(/prices are paused/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/prices paused/i)).not.toBeInTheDocument();
 
     server.dropConnections();
 
-    const notice = await screen.findByText(/prices are paused/i);
+    const notice = await screen.findByText(/prices paused/i);
     expect(notice.closest("[role=status]")).not.toBeNull();
     expect(screen.getByTestId("app")).toHaveAttribute("data-feed", "lost");
 
-    await waitFor(() => expect(screen.queryByText(/prices are paused/i)).not.toBeInTheDocument(), RECONNECT);
+    await waitFor(() => expect(screen.queryByText(/prices paused/i)).not.toBeInTheDocument(), RECONNECT);
     expect(screen.getByTestId("app")).toHaveAttribute("data-feed", "live");
     await waitFor(() => expect(subscribed(server, "AAPL")).toBe(true));
     server.tick();
@@ -46,7 +46,7 @@ describe("live connection", () => {
     await waitFor(() => expect(subscribed(server, "AAPL")).toBe(true));
 
     server.dropConnections();
-    await screen.findByText(/prices are paused/i);
+    await screen.findByText(/prices paused/i);
     await fetch(`${server.url}/api/watchlist/AAPL`, { method: "PUT", headers: { [CLIENT_ID_HEADER]: clientId } });
 
     const nav = within(screen.getByRole("navigation", { name: "Primary" }));
